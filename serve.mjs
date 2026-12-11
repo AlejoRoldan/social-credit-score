@@ -10,14 +10,16 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     let pilot;
     const onRender = process.env.RENDER === 'true';
     const port = Number(process.argv[2] ?? process.env.PORT ?? 8000);
-    if (process.env.RENDER === 'true' || process.env.ENTREVECINOS_ENV === 'staging') {
+    const host = process.env.ENTREVECINOS_HOST ?? (onRender ? '0.0.0.0' : '127.0.0.1');
+    const requireTls = onRender || host === '0.0.0.0';
+    if (onRender || process.env.ENTREVECINOS_ENV === 'staging') {
       const connectionString = process.env.STAGING_DATABASE_URL;
       const revision = process.env.RENDER_GIT_COMMIT ?? process.env.ENTREVECINOS_REVISION;
       if (process.env.ENTREVECINOS_ENV !== 'staging' || !connectionString || !/^[a-f0-9]{40}$/i.test(revision ?? '')) {
         throw new Error('Staging requiere ENTREVECINOS_ENV=staging, STAGING_DATABASE_URL y un SHA de 40 caracteres.');
       }
-      if (process.env.RENDER === 'true' && new URL(connectionString).searchParams.get('sslmode') !== 'verify-full') {
-        throw new Error('En Render, STAGING_DATABASE_URL requiere sslmode=verify-full.');
+      if (requireTls && new URL(connectionString).searchParams.get('sslmode') !== 'verify-full') {
+        throw new Error('STAGING_DATABASE_URL requiere sslmode=verify-full fuera de localhost.');
       }
       const { Pool } = await import('pg');
       pool = new Pool({ connectionString, max: 3, connectionTimeoutMillis: 2500, query_timeout: 2500 });
@@ -42,7 +44,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       if (!SUPABASE_AUTH_URL?.startsWith('https://') || !SUPABASE_PUBLISHABLE_KEY?.startsWith('sb_publishable_')
         || !privacyContact.name || !/^[\w.!+%-]+@[\w.-]+\.[a-z]+$/i.test(privacyContact.email ?? '')
         || (PILOT_PRIVACY_URL && !PILOT_PRIVACY_URL.startsWith('https://'))
-        || (onRender && (!origin.startsWith('https://') || new URL(PILOT_DATABASE_URL).searchParams.get('sslmode') !== 'verify-full'))) {
+        || (requireTls && (!origin.startsWith('https://') || new URL(PILOT_DATABASE_URL).searchParams.get('sslmode') !== 'verify-full'))) {
         throw new Error('Configura la URL y clave pública de Supabase Auth, el aviso versionado y la conexión segura del piloto.');
       }
       const { Pool } = await import('pg');
@@ -54,9 +56,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       pilot = createPilot({ pool: pilotPool, supabaseUrl: SUPABASE_AUTH_URL, supabaseKey: SUPABASE_PUBLISHABLE_KEY,
         origin, privacyUrl, privacyContact, noticeVersion: PILOT_NOTICE_VERSION ?? 'piloto-2026-11-21' });
     }
-    const server = await serve(port, { host: onRender ? '0.0.0.0' : '127.0.0.1', staging, pilot });
+    const server = await serve(port, { host, staging, pilot });
     server.once('close', () => { void pool?.end(); void pilotPool?.end(); });
-    console.log(`Entrevecinos está disponible en http://127.0.0.1:${server.address().port}/`);
+    console.log(`Entrevecinos escucha en ${host}:${server.address().port}.`);
   } catch (error) {
     await pool?.end();
     await pilotPool?.end();
