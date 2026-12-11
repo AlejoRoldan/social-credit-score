@@ -176,8 +176,8 @@ function openJourney(useGuide, reset = false, moveFocus = true) {
   returnFromPlanHelp = planHelpOpeners.find((button) => button.id === saved?.planHelpOpenerId) ?? defaultPlanHelpOpener;
   returnFromOrientation = orientationOpeners.find((button) => button.id === saved?.orientationOpenerId) ?? defaultOrientationOpener;
   editingVersion = null;
-  draftForm.elements.amount.value = state.draft.amount;
-  draftForm.elements.weeks.value = state.draft.weeks;
+  draftForm.elements.amount.value = amounts.indexOf(state.draft.amount);
+  draftForm.elements.weeks.value = terms.indexOf(state.draft.weeks);
   draftForm.elements.reason.value = state.draft.reason;
   resetDraftForm();
   if (!guided && presentation.normalRevision) {
@@ -970,9 +970,9 @@ function resetDraftForm() {
 
 function readDetails(form) {
   return {
-    amount: Number(form.get('amount')),
+    amount: amounts[Number(form.get('amount'))],
     reason: form.get('reason'),
-    weeks: Number(form.get('weeks')),
+    weeks: terms[Number(form.get('weeks'))],
   };
 }
 
@@ -985,6 +985,10 @@ function saveDraft() {
 
 function renderCostPreview() {
   const draft = readDetails(new FormData(draftForm));
+  for (const [key, value] of [['amount', money(draft.amount)], ['weeks', `${draft.weeks} semanas`]]) {
+    byId(`${key}-display`).textContent = value;
+    draftForm.elements[key].setAttribute('aria-valuetext', value);
+  }
   fillDetails('revision-preview', loanDetails(draft));
   byId('revision-preview').hidden = false;
   renderTermComparison(draft);
@@ -1020,7 +1024,7 @@ function renderTermComparison(draft) {
 }
 
 byId('choose-alternative').addEventListener('click', () => {
-  draftForm.elements.weeks.value = alternativeWeeks.value;
+  draftForm.elements.weeks.value = terms.indexOf(Number(alternativeWeeks.value));
   draftForm.elements.weeks.dispatchEvent(new Event('change', { bubbles: true }));
   termComparison.open = false;
   draftForm.elements.weeks.focus();
@@ -1028,8 +1032,17 @@ byId('choose-alternative').addEventListener('click', () => {
 
 profile.append(new Option(applicant.name, applicant.id));
 for (const { id, name } of supporters) profile.append(new Option(name, id));
-byId('amount').append(...amounts.map((amount) => new Option(`$${currency.format(amount)}`, amount, false, amount === state.draft.amount)));
-byId('weeks').append(...terms.map((weeks) => new Option(`${weeks} semanas`, weeks, false, weeks === state.draft.weeks)));
+for (const [key, values, format] of [
+  ['amount', amounts, (value) => `$${currency.format(value)}`],
+  ['weeks', terms, (value) => String(value)],
+]) {
+  draftForm.elements[key].max = values.length - 1;
+  byId(`${key}-labels`).replaceChildren(...values.map((value) => {
+    const mark = document.createElement('span');
+    mark.textContent = format(value);
+    return mark;
+  }));
+}
 for (const reason of reasons) {
   const label = document.createElement('label');
   label.className = 'choice';
@@ -1293,6 +1306,9 @@ for (const button of document.querySelectorAll('[data-go]')) {
 
 byId('edit-draft').addEventListener('click', renderCostPreview);
 
+const loanSliders = [draftForm.elements.amount, draftForm.elements.weeks];
+for (const slider of loanSliders) slider.addEventListener('input', renderCostPreview);
+
 draftForm.addEventListener('change', (event) => {
   if (event.target === alternativeWeeks) {
     renderTermComparison(readDetails(new FormData(draftForm)));
@@ -1302,6 +1318,10 @@ draftForm.addEventListener('change', (event) => {
   if (editingVersion) saveNavigation();
   else saveDraft();
   if (!byId('revision-preview').hidden) renderCostPreview();
+  if (loanSliders.includes(event.target)) {
+    const { installment, total } = loanDetails(readDetails(new FormData(draftForm)));
+    announce(`Cuota semanal ${money(installment)}. Total a pagar ${money(total)}.`);
+  }
 });
 draftForm.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -1325,9 +1345,9 @@ draftForm.addEventListener('submit', (event) => {
 
 function renderRevisionForm(version, { amount, reason, weeks }, electorate) {
   editingVersion = version;
-  draftForm.elements.amount.value = amount;
+  draftForm.elements.amount.value = amounts.indexOf(amount);
   draftForm.elements.reason.value = reason;
-  draftForm.elements.weeks.value = weeks;
+  draftForm.elements.weeks.value = terms.indexOf(weeks);
   const choices = supporters.filter(({ id }) => getSupportStatus(state, id) === 'confirmed');
   byId('revision-choices').replaceChildren(...choices.map(({ id, name }) => {
     const label = document.createElement('label');

@@ -52,10 +52,16 @@ CREATE TABLE IF NOT EXISTS pilot_staging.circles (
 CREATE TABLE IF NOT EXISTS pilot_staging.circle_responses (
   circle_id uuid NOT NULL REFERENCES pilot_staging.circles(id) ON DELETE CASCADE,
   participant_id uuid NOT NULL REFERENCES pilot_staging.participants(id) ON DELETE CASCADE,
-  accepted boolean NOT NULL,
-  answered_at timestamptz NOT NULL DEFAULT now(),
+  accepted boolean,
+  answered_at timestamptz,
   PRIMARY KEY (circle_id, participant_id)
 );
+
+-- A pending invitation has no answer. Existing answers keep their values and dates.
+ALTER TABLE pilot_staging.circle_responses
+  ALTER COLUMN accepted DROP NOT NULL,
+  ALTER COLUMN answered_at DROP NOT NULL,
+  ALTER COLUMN answered_at DROP DEFAULT;
 
 CREATE TABLE IF NOT EXISTS pilot_staging.feedback (
   participant_id uuid PRIMARY KEY REFERENCES pilot_staging.participants(id) ON DELETE CASCADE,
@@ -69,6 +75,7 @@ GRANT SELECT ON pilot_staging.cohort TO entrevecinos_pilot_app;
 GRANT UPDATE (id) ON pilot_staging.cohort TO entrevecinos_pilot_app;
 GRANT SELECT, INSERT ON pilot_staging.participants, pilot_staging.applications,
   pilot_staging.circles, pilot_staging.circle_responses TO entrevecinos_pilot_app;
+GRANT UPDATE (accepted, answered_at) ON pilot_staging.circle_responses TO entrevecinos_pilot_app;
 GRANT SELECT, INSERT, DELETE ON pilot_staging.sessions TO entrevecinos_pilot_app;
 GRANT SELECT, INSERT, UPDATE ON pilot_staging.feedback TO entrevecinos_pilot_app;
 

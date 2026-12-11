@@ -2,6 +2,10 @@
 
 El recorrido en `/piloto` admite hasta diez personas invitadas. Cada persona registra un nombre visible, verifica su correo y acepta el aviso versionado. Las solicitudes son ficticias y usan escenarios, montos y plazos predefinidos. La persona puede crear un círculo e invitar a otras cuentas del piloto y registrar una calificación y un comentario opcional.
 
+La persona que creó el círculo invita usando el correo de registro de la otra cuenta. La destinataria ve la invitación pendiente al entrar al piloto. La persona que invita ve el nombre visible y el estado de la invitación. Las invitaciones al círculo se consultan en la app y el correo se sigue usando para los códigos de acceso.
+
+Si el correo tarda, la pantalla muestra la dirección, indica dónde buscar el mensaje y permite corregir el correo o pedir otro código. Después de recargar, **Ya tengo un código** permite continuar con un código vigente. Si Supabase rechaza un código vencido o usado, se puede pedir otro y usar el mensaje más reciente.
+
 ## Preparación del entorno
 
 1. En el proyecto Supabase de pruebas, ejecutar [pilot.sql](../../backend/staging/pilot.sql). Configurar una contraseña propia del entorno para `entrevecinos_pilot_app` y guardar su conexión de pooler en modo sesión en el gestor de secretos. En Render, añadir `?sslmode=verify-full&sslrootcert=backend/staging/supabase-ca.crt` a cada URL de PostgreSQL. El archivo público contiene la CA de Supabase y solo se aplica a esas conexiones. El rol de salud de la demo y el rol del piloto son distintos.
@@ -11,6 +15,8 @@ El recorrido en `/piloto` admite hasta diez personas invitadas. Cada persona reg
 5. Ejecutar [pilot-cohort.sql](../../backend/staging/pilot-cohort.sql) en Supabase. Construir la URL de la cohorte con `https://TU-SERVICIO.onrender.com/piloto#inscripcion=CODIGO`. El código dura 21 días. Si se ejecuta otra vez, la consulta conserva la cohorte existente y no vuelve a mostrar el código.
 
 ## Prueba antes de compartir
+
+En una base de pruebas existente, volver a ejecutar `pilot.sql` antes de arrancar el nuevo servidor. El script admite invitaciones pendientes y conserva las respuestas guardadas.
 
 Abrir la URL con dos correos de prueba en teléfonos distintos o sesiones independientes. Verificar ingreso por correo, solicitud ficticia, creación del círculo, aceptación por la otra cuenta, recuperación al recargar y registro de feedback. Abrir `/piloto` en una sesión ajena y confirmar que una persona sin invitación no se registra. Preparar la cohorte con la capacidad disponible para las diez personas y guardar la URL en un canal restringido a ellas.
 

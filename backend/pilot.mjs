@@ -5,16 +5,19 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const invitation = /^[a-f0-9]{48}$/;
 const sessionToken = /^[a-f0-9]{64}$/;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
+const resendDelaySeconds = 60;
 
 class PilotError extends Error {
-  constructor(status, message) {
+  constructor(status, message, { code, retryAfter } = {}) {
     super(message);
     this.status = status;
+    this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 
-function reject(status, message) {
-  throw new PilotError(status, message);
+function reject(status, message, details) {
+  throw new PilotError(status, message, details);
 }
 
 function emailAddress(value) {
@@ -59,6 +62,10 @@ export function createPilot({ pool, supabaseUrl, supabaseKey, origin, privacyUrl
   const loginRequests = new Map();
 
   async function auth(path, body) {
+    const verifying = path === 'verify';
+    const unavailable = verifying
+      ? 'No pudimos comprobar el código. Intenta verificarlo de nuevo más tarde.'
+      : 'No pudimos confirmar el envío. Revisa tu correo e inténtalo de nuevo en un minuto.';
     let response;
     try {
       response = await fetch(new URL(`/auth/v1/${path}`, supabaseUrl), {
@@ -67,13 +74,21 @@ export function createPilot({ pool, supabaseUrl, supabaseKey, origin, privacyUrl
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(7000),
       });
-    } catch {
-      reject(503, 'El servicio de correo no está disponible. Intenta más tarde.');
+    } catch { reject(503, unavailable); }
+    if (response.status === 429) {
+      const retryAfter = response.headers.get('Retry-After');
+      reject(429, verifying ? 'Hubo demasiados intentos. Espera antes de verificar el código de nuevo.'
+        : 'El servicio de correo pide esperar antes de enviar otro código.', { retryAfter });
     }
-    if (response.status === 429) reject(429, 'Espera un momento antes de volver a pedir un código.');
-    if (!response.ok) reject(path === 'verify' && response.status < 500 ? 400 : 503,
-      path === 'verify' && response.status < 500 ? 'El código es incorrecto o venció.' : 'No se pudo enviar el código. Intenta más tarde.');
-    return path === 'verify' ? response.json() : undefined;
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      const code = error?.error_code ?? error?.code;
+      if (verifying && (code === 'otp_expired' || (!code && [400, 403].includes(response.status)))) {
+        reject(400, 'El código es incorrecto, venció o ya se usó. Revisa el último correo o pide otro código.', { code: 'code_unusable' });
+      }
+      reject(503, unavailable);
+    }
+    if (verifying) return response.json().catch(() => reject(503, unavailable));
   }
 
   async function memberFor(email) {
@@ -92,18 +107,23 @@ export function createPilot({ pool, supabaseUrl, supabaseKey, origin, privacyUrl
   async function start(body) {
     const email = emailAddress(body.email);
     if (!email) reject(400, 'Escribe un correo válido.');
-    const now = Date.now();
-    for (const [key, expiry] of loginRequests) if (expiry <= now) loginRequests.delete(key);
-    if (loginRequests.size >= 150 || loginRequests.has(email)) reject(429, 'Espera un minuto antes de volver a pedir un código.');
     const member = await memberFor(email);
     if (!member) {
       if (body.consent !== true) reject(400, 'Lee y acepta el aviso para registrarte.');
       shortText(body.name, 2, 60);
       await validateInvitation(pool, body.invitation);
     }
-    loginRequests.set(email, now + 60_000);
+    const now = Date.now();
+    for (const [key, expiry] of loginRequests) if (expiry <= now) loginRequests.delete(key);
+    const expiry = loginRequests.get(email);
+    if (expiry) {
+      const retryAfter = Math.ceil((expiry - now) / 1000);
+      reject(429, `Podrás pedir otro código en ${retryAfter} ${retryAfter === 1 ? 'segundo' : 'segundos'}.`, { retryAfter });
+    }
+    if (loginRequests.size >= 150) reject(429, 'Hay muchos envíos en curso. Intenta pedir el código en un minuto.', { retryAfter: resendDelaySeconds });
+    loginRequests.set(email, now + resendDelaySeconds * 1000);
     await auth('otp', { email, create_user: !member });
-    return { sent: true };
+    return { sent: true, resendAfterSeconds: resendDelaySeconds };
   }
 
   async function finish(body, response) {
@@ -158,27 +178,34 @@ export function createPilot({ pool, supabaseUrl, supabaseKey, origin, privacyUrl
   }
 
   async function state(member) {
-    const [application, circle, memberships, feedback] = await Promise.all([
+    const [application, circle, invitations, feedback] = await Promise.all([
       first(pool, 'SELECT scenario, amount_cop, weeks FROM pilot_staging.applications WHERE participant_id = $1', [member.id]),
       first(pool, 'SELECT id, name, invitation FROM pilot_staging.circles WHERE owner_id = $1', [member.id]),
-      pool.query(`SELECT c.name, r.accepted FROM pilot_staging.circle_responses r JOIN pilot_staging.circles c ON c.id = r.circle_id
-        WHERE r.participant_id = $1 ORDER BY r.answered_at`, [member.id]),
+      pool.query(`SELECT c.name, c.invitation, p.display_name AS owner, r.accepted
+        FROM pilot_staging.circle_responses r JOIN pilot_staging.circles c ON c.id = r.circle_id
+        JOIN pilot_staging.participants p ON p.id = c.owner_id
+        WHERE r.participant_id = $1 ORDER BY r.answered_at NULLS FIRST, c.name, c.id`, [member.id]),
       first(pool, 'SELECT ease, comment FROM pilot_staging.feedback WHERE participant_id = $1', [member.id]),
     ]);
     if (circle) {
       const responses = await pool.query(`SELECT p.display_name, r.accepted FROM pilot_staging.circle_responses r
-        JOIN pilot_staging.participants p ON p.id = r.participant_id WHERE r.circle_id = $1 ORDER BY r.answered_at`, [circle.id]);
+        JOIN pilot_staging.participants p ON p.id = r.participant_id WHERE r.circle_id = $1
+        ORDER BY r.answered_at NULLS FIRST, p.display_name, p.id`, [circle.id]);
       circle.responses = responses.rows;
     }
-    return { name: member.display_name, application, circle, memberships: memberships.rows, feedback };
+    const pending = invitations.rows.filter(({ accepted }) => accepted === null);
+    const memberships = invitations.rows.filter(({ accepted }) => accepted === true)
+      .map(({ name, accepted }) => ({ name, accepted }));
+    const declinedInvitations = invitations.rows.filter(({ accepted }) => accepted === false).map(({ name }) => name);
+    return { name: member.display_name, application, circle, invitations: pending, memberships, declinedInvitations, feedback };
   }
 
   async function invitedCircle(token, member) {
     if (typeof token !== 'string' || !uuid.test(token)) reject(404, 'La invitación al círculo no está disponible.');
-    const circle = await first(pool, `SELECT c.id, c.owner_id, c.name, p.display_name AS owner_name, r.accepted
+    const circle = await first(pool, `SELECT c.id, c.name, p.display_name AS owner_name, r.accepted
       FROM pilot_staging.circles c JOIN pilot_staging.participants p ON p.id = c.owner_id
-      LEFT JOIN pilot_staging.circle_responses r ON r.circle_id = c.id AND r.participant_id = $2 WHERE c.invitation = $1`, [token, member.id]);
-    if (!circle || circle.owner_id === member.id) reject(404, 'La invitación al círculo no está disponible para tu cuenta.');
+      JOIN pilot_staging.circle_responses r ON r.circle_id = c.id AND r.participant_id = $2 WHERE c.invitation = $1`, [token, member.id]);
+    if (!circle) reject(404, 'La invitación al círculo no está disponible para tu cuenta.');
     return circle;
   }
 
@@ -193,6 +220,17 @@ export function createPilot({ pool, supabaseUrl, supabaseKey, origin, privacyUrl
       await pool.query(`INSERT INTO pilot_staging.circles (id,invitation,owner_id,name) VALUES ($1,$2,$3,$4)
         ON CONFLICT (owner_id) DO NOTHING`, [randomUUID(), randomUUID(), member.id, shortText(body.name, 2, 60)]);
     },
+    async 'circle-invite'(member, body) {
+      const email = emailAddress(body.email);
+      if (!email) reject(400, 'Escribe un correo válido.');
+      const circle = await first(pool, 'SELECT id FROM pilot_staging.circles WHERE owner_id = $1', [member.id]);
+      if (!circle) reject(404, 'Crea un círculo antes de invitar a alguien.');
+      const recipient = await memberFor(email);
+      if (!recipient) reject(404, 'Usa el correo de una persona ya inscrita en el piloto.');
+      if (recipient.id === member.id) reject(400, 'Usa el correo de otra persona del piloto.');
+      await pool.query(`INSERT INTO pilot_staging.circle_responses (circle_id,participant_id) VALUES ($1,$2)
+        ON CONFLICT (circle_id,participant_id) DO NOTHING`, [circle.id, recipient.id]);
+    },
     async 'circle-preview'(member, body) {
       const circle = await invitedCircle(body.invitation, member);
       return { name: circle.name, owner: circle.owner_name, accepted: circle.accepted };
@@ -200,8 +238,8 @@ export function createPilot({ pool, supabaseUrl, supabaseKey, origin, privacyUrl
     async 'circle-response'(member, body) {
       if (typeof body.accepted !== 'boolean') reject(400, 'Elige aceptar o declinar.');
       const circle = await invitedCircle(body.invitation, member);
-      await pool.query(`INSERT INTO pilot_staging.circle_responses (circle_id,participant_id,accepted) VALUES ($1,$2,$3)
-        ON CONFLICT (circle_id,participant_id) DO NOTHING`, [circle.id, member.id, body.accepted]);
+      await pool.query(`UPDATE pilot_staging.circle_responses SET accepted = $3, answered_at = now()
+        WHERE circle_id = $1 AND participant_id = $2 AND accepted IS NULL`, [circle.id, member.id, body.accepted]);
     },
     async feedback(member, body) {
       if (![1, 2, 3, 4, 5].includes(body.ease)) reject(400, 'Selecciona una calificación.');
@@ -237,7 +275,9 @@ export function createPilot({ pool, supabaseUrl, supabaseKey, origin, privacyUrl
     } catch (error) {
       response.statusCode = error instanceof PilotError ? error.status : 500;
       if (response.statusCode === 500) console.error('Error interno en una operación del piloto.');
-      response.end(JSON.stringify({ error: error instanceof PilotError ? error.message : 'No pudimos completar la acción. Intenta más tarde.' }));
+      if (error instanceof PilotError && error.retryAfter) response.setHeader('Retry-After', error.retryAfter);
+      response.end(JSON.stringify(error instanceof PilotError ? { error: error.message, code: error.code }
+        : { error: 'No pudimos completar la acción. Intenta más tarde.' }));
     }
   }
 

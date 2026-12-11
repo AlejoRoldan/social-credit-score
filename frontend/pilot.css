@@ -31,3 +31,8 @@ a { color: var(--brand, #1453a1); }
 .welcome h1 { margin: 0; }
 .welcome { margin-block: .75rem 1rem; }
 .buttons { justify-content: start; }
+.invitation + .invitation { border-top: 1px solid var(--line, #cbd5e1); margin-top: 1rem; padding-top: 1rem; }
+fieldset.buttons { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+#code-help p { margin: 0; }
+#code-email { overflow-wrap: anywhere; }
+#circle-invite-help { margin: 0; }

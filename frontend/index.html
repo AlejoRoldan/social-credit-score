@@ -35,31 +35,17 @@
   <main class="shell">
     <p id="announcement" class="sr-only" role="status"></p>
     <p id="startup-message" class="callout callout-attention">Si la demo no carga, activa JavaScript y ejecuta <code>node serve.mjs</code> desde la carpeta del proyecto. Luego abre <a href="http://127.0.0.1:8000/">la demo en el servidor local</a>.</p>
-    <nav id="navigation" aria-label="Vistas del perfil" hidden>
-      <button type="button" class="secondary" data-go="home">Inicio</button>
-      <button type="button" class="secondary" data-go="application">Mi solicitud</button>
-      <button type="button" class="secondary" data-go="account" hidden>Mi crédito</button>
-      <button type="button" class="secondary" data-go="payment-plan" hidden>Plan de pago</button>
-      <button type="button" class="secondary" data-go="support">Mi respaldo</button>
-      <button type="button" class="secondary" data-go="inbox">Bandeja</button>
-      <button type="button" class="secondary" data-go="score">Mi puntaje</button>
-      <button type="button" class="secondary" data-go="finance">Bolsa del círculo</button>
-      <button type="button" class="secondary" data-go="project" hidden>Proyecto colectivo</button>
-      <button type="button" class="secondary" data-go="installment">Cuota pendiente</button>
-    </nav>
-
     <section class="card home-card" id="home" aria-labelledby="home-title" hidden>
       <div class="home-content">
-        <p class="eyebrow">Crédito con respaldo de tu círculo</p>
-        <h1 id="home-title" tabindex="-1">Un préstamo pequeño para lo que sigue</h1>
-        <p>Explora cómo financiar un gasto personal o darle impulso a tu negocio. Revisa las cuotas y el total antes de compartir tu solicitud.</p>
-        <div class="actions">
+        <h1 id="home-title" tabindex="-1">Simula tu crédito</h1>
+        <p>Elige un monto y un plazo para conocer la cuota semanal y el total antes de compartir tu solicitud con tu círculo.</p>
+        <div class="actions home-actions">
           <button type="button" id="home-application">Simular un préstamo</button>
-          <button type="button" class="secondary" id="home-support">Tengo una invitación</button>
+          <button type="button" id="home-support">Tengo una invitación</button>
         </div>
       </div>
       <div class="home-example">
-        <p class="eyebrow">Ejemplo a 5 semanas</p>
+        <h2>Ejemplo a 5 semanas</h2>
         <p class="home-example-amount">$300.000 <span>COP</span></p>
         <dl>
           <div><dt>Cuota semanal</dt><dd>$66.000 COP</dd></div>
@@ -67,40 +53,56 @@
         </dl>
       </div>
     </section>
-
     <section class="card" id="needs" aria-labelledby="needs-title" hidden>
       <p class="eyebrow" id="needs-step">Paso 1 de 3</p>
       <h1 id="needs-title" tabindex="-1">Cuéntanos qué necesitas</h1>
       <p id="needs-description">Elige las opciones para la solicitud de <span data-applicant-name></span>.</p>
       <form id="draft-form">
-        <div class="simulator-inputs">
-          <label for="amount">¿Cuánto necesitas en pesos (COP)?</label>
-          <select id="amount" name="amount" required></select>
-          <label for="weeks">¿En cuántas semanas pagarías?</label>
-          <select id="weeks" name="weeks" required></select>
-          <p>Harías un pago cada semana.</p>
-          <fieldset id="reasons">
-            <legend>¿Para qué lo necesitas?</legend>
-          </fieldset>
-          <fieldset id="revision-electorate" aria-describedby="electorate-hint" hidden>
-            <legend>Personas habilitadas para votar</legend>
-            <p id="electorate-hint">Elige al menos cinco personas que confirmaron su respaldo.</p>
-            <div id="revision-choices"></div>
-          </fieldset>
+        <div class="simulator-panel">
+          <div class="simulator-inputs">
+            <div class="loan-control">
+              <div class="loan-control-heading">
+                <label for="amount">Monto del préstamo</label>
+                <strong id="amount-display"></strong>
+              </div>
+              <input id="amount" name="amount" type="range" min="0" step="1">
+              <div class="range-labels" id="amount-labels" aria-hidden="true"></div>
+            </div>
+            <div class="loan-control">
+              <div class="loan-control-heading">
+                <label for="weeks">Plazo en semanas</label>
+                <strong id="weeks-display"></strong>
+              </div>
+              <input id="weeks" name="weeks" type="range" min="0" step="1">
+              <div class="range-labels" id="weeks-labels" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div id="revision-preview" hidden>
+            <dl class="simulator-totals">
+              <div><dt>Cuota semanal</dt><dd data-field="installment"></dd></div>
+              <div><dt>Total a pagar</dt><dd data-field="total"></dd></div>
+            </dl>
+            <p class="callout callout-attention" data-cost-warning hidden></p>
+            <details class="simulator-breakdown">
+              <summary>Ver desglose</summary>
+              <dl class="facts">
+                <div><dt>Monto que recibirías</dt><dd data-field="amount"></dd></div>
+                <div><dt>Primer vencimiento de ejemplo</dt><dd data-field="firstDue"></dd></div>
+                <div><dt>Intereses de ejemplo</dt><dd data-field="interest"></dd></div>
+                <div><dt>Tasa ilustrativa semanal</dt><dd data-field="weeklyRate"></dd></div>
+              </dl>
+              <p>La tasa y el límite son ejemplos de esta simulación. No constituyen una oferta de crédito.</p>
+            </details>
+          </div>
         </div>
-        <div id="revision-preview" aria-live="polite" aria-atomic="true" hidden>
-          <h2>Resumen de la simulación</h2>
-          <dl class="facts">
-            <div><dt>Monto que recibirías</dt><dd data-field="amount"></dd></div>
-            <div><dt>Valor de cada cuota semanal</dt><dd data-field="installment"></dd></div>
-            <div><dt>Primer vencimiento de ejemplo</dt><dd data-field="firstDue"></dd></div>
-            <div><dt>Intereses de ejemplo</dt><dd data-field="interest"></dd></div>
-            <div><dt>Tasa ilustrativa prorrateada por semana</dt><dd data-field="weeklyRate"></dd></div>
-            <div><dt>Total que pagarías</dt><dd data-field="total"></dd></div>
-          </dl>
-          <p class="callout callout-attention" data-cost-warning hidden></p>
-          <p>La tasa y el límite son ejemplos de esta simulación. No constituyen una oferta de crédito.</p>
-        </div>
+        <fieldset id="reasons">
+          <legend>¿Para qué lo necesitas?</legend>
+        </fieldset>
+        <fieldset id="revision-electorate" aria-describedby="electorate-hint" hidden>
+          <legend>Personas habilitadas para votar</legend>
+          <p id="electorate-hint">Elige al menos cinco personas que confirmaron su respaldo.</p>
+          <div id="revision-choices"></div>
+        </fieldset>
         <details id="term-comparison">
           <summary>Comparar dos plazos</summary>
           <label for="alternative-weeks">Plazo alternativo para el mismo monto</label>
@@ -126,6 +128,18 @@
         </div>
       </form>
     </section>
+    <nav id="navigation" aria-label="Vistas del perfil" hidden>
+      <button type="button" class="secondary" data-go="home">Inicio</button>
+      <button type="button" class="secondary" data-go="application">Mi solicitud</button>
+      <button type="button" class="secondary" data-go="account" hidden>Mi crédito</button>
+      <button type="button" class="secondary" data-go="payment-plan" hidden>Plan de pago</button>
+      <button type="button" class="secondary" data-go="support">Mi respaldo</button>
+      <button type="button" class="secondary" data-go="inbox">Bandeja</button>
+      <button type="button" class="secondary" data-go="score">Mi puntaje</button>
+      <button type="button" class="secondary" data-go="finance">Bolsa del círculo</button>
+      <button type="button" class="secondary" data-go="project" hidden>Proyecto colectivo</button>
+      <button type="button" class="secondary" data-go="installment">Cuota pendiente</button>
+    </nav>
 
     <section class="card" id="circle" aria-labelledby="circle-title" hidden>
       <p class="eyebrow">Paso 2 de 3</p>

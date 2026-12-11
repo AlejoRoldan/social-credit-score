@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { amounts, terms } from '../backend/domain/demo-state.mjs';
 import { serve } from '../backend/server.mjs';
 import { launchBrowser } from './browser.mjs';
 
@@ -42,6 +43,8 @@ async function changeProfile(page, id) {
   await page.select('#profile', id);
 }
 const navigate = (page, view) => page.click(`#navigation [data-go="${view}"]`);
+const setAmount = (page, amount) => page.select('#amount', String(amounts.indexOf(amount)));
+const setWeeks = (page, weeks) => page.select('#weeks', String(terms.indexOf(Number(weeks))));
 const notVisible = async (page, selector) => assert.equal(await page.visible(selector), false, selector);
 
 test('la práctica otorga un único bono privado al aprobar ambas competencias', async (t) => {
@@ -140,8 +143,8 @@ async function openBallot(page, profile, version = 1) {
 
 async function startRequest(page, weeks = '4') {
   if (!await page.visible('#needs')) await navigate(page, 'application');
-  await page.select('#amount', '300000');
-  await page.select('#weeks', weeks);
+  await setAmount(page, 300_000);
+  await setWeeks(page, weeks);
   await page.click('#draft-submit');
   await page.text('#progress', /4 de 5/);
   await page.text('#circle-title', /Pendiente de respaldos/);
@@ -176,6 +179,16 @@ test('el HTML directo muestra cómo arrancar y la demo funciona por HTTP con tec
   await notVisible(page, '#start-demo');
   await page.open(url);
   await notVisible(page, '#startup-message');
+  assert.equal(await page.evaluate(`(() => {
+    const cta = document.querySelector('#home-application').getBoundingClientRect();
+    const navigation = document.querySelector('#navigation').getBoundingClientRect();
+    return cta.bottom <= innerHeight && cta.bottom < navigation.top;
+  })()`), true);
+  await tabTo(page, '#home-application');
+  await page.key('Enter', 'Enter', 13);
+  await page.text('#needs-title', /Cuéntanos qué necesitas/);
+  assert.equal(await page.evaluate('document.activeElement.id'), 'needs-title');
+  await page.reload();
   await page.evaluate("document.documentElement.style.fontSize = '200%'");
   await page.key('Tab', 'Tab', 9);
   assert.equal(await page.evaluate('document.activeElement.tagName'), 'SUMMARY');
@@ -211,7 +224,7 @@ test('una sesión dañada recupera el recorrido normal y descarta solo la guía 
   const page = await open(t);
   await page.evaluate("sessionStorage.setItem('credito-comunitario-hu-1-1', '{}')");
   await page.reload();
-  await page.text('#home-title', /Un préstamo pequeño/);
+  await page.text('#home-title', /Simula tu crédito/);
   await startRequest(page, '8');
   await page.evaluate(`sessionStorage.setItem('credito-comunitario-hu-2-2', JSON.stringify({
     ...JSON.parse(sessionStorage.getItem('credito-comunitario-hu-2-2')),
@@ -223,7 +236,7 @@ test('una sesión dañada recupera el recorrido normal y descarta solo la guía 
   await notVisible(page, '#exit-demo');
   await navigate(page, 'application');
   await page.click('#circle [data-go="needs"]');
-  assert.equal(await page.evaluate('document.querySelector("#weeks").value'), '8');
+  assert.equal(await page.evaluate('document.querySelector("#weeks").getAttribute("aria-valuetext")'), '8 semanas');
   await demoAction(page, 'start-demo');
   await page.text('#sheet-votes', /4 de 5/);
 });
@@ -277,7 +290,7 @@ test('solicitud normal, respaldo, pausa, costo, revisión, desembolso único y p
   await navigate(page, 'application');
   await page.click('#edit-revision');
   await page.text('#revision-preview [data-cost-warning]', /desembolso simulado quedará bloqueado/);
-  await page.select('#weeks', '5');
+  await setWeeks(page, 5);
   await notVisible(page, '#revision-preview [data-cost-warning]');
   await page.click('#term-comparison summary');
   await page.select('#alternative-weeks', '8');
@@ -382,7 +395,7 @@ test('la demo guiada conserva la reserva, los aportes y el avance de cada recorr
   await demoAction(page, 'exit-demo');
   await page.text('#progress', /4 de 5 respaldos confirmados/);
   await page.click('#circle [data-go="needs"]');
-  assert.equal(await page.evaluate('document.querySelector("#weeks").value'), '8');
+  assert.equal(await page.evaluate('document.querySelector("#weeks").getAttribute("aria-valuetext")'), '8 semanas');
 });
 
 test('el ejercicio de círculos empieza sin respaldos y conserva su avance separado', async (t) => {
@@ -417,9 +430,14 @@ test('el simulador y Mi crédito muestran costos, pagos y ayuda privada durante 
   await page.text('#support-title', /Mi respaldo/);
   await navigate(page, 'home');
   await page.click('#home-application');
-  await page.select('#amount', '400000');
-  await page.select('#weeks', '8');
-  await page.text('#revision-preview', /55\.000.*23 de noviembre de 2026.*440\.000/);
+  await page.type('#amount', String(amounts.indexOf(400_000)));
+  await page.type('#weeks', String(terms.indexOf(8)));
+  await page.text('#revision-preview', /55\.000.*440\.000/);
+  await page.text('#amount-display', /400\.000/);
+  await page.text('#weeks-display', /8 semanas/);
+  await page.click('.simulator-breakdown summary');
+  await page.text('#revision-preview [data-field="firstDue"]', /23 de noviembre de 2026/);
+  await setWeeks(page, 8);
   await page.evaluate('document.querySelector("#term-comparison summary").focus()');
   await page.key('Enter', 'Enter', 13);
   await page.key('Tab', 'Tab', 9);
@@ -433,7 +451,7 @@ test('el simulador y Mi crédito muestran costos, pagos y ayuda privada durante 
     return current.bottom <= alternative.top && document.documentElement.scrollWidth <= innerWidth;
   })()`), true);
   await page.reload();
-  assert.equal(await page.evaluate('document.querySelector("#weeks").value'), '8');
+  assert.equal(await page.evaluate('document.querySelector("#weeks").getAttribute("aria-valuetext")'), '8 semanas');
   await page.click('#term-comparison summary');
   await page.select('#alternative-weeks', '5');
   await page.evaluate('document.querySelector("#alternative-weeks").focus()');
@@ -443,7 +461,7 @@ test('el simulador y Mi crédito muestran costos, pagos y ayuda privada durante 
   assert.equal(await page.evaluate('document.activeElement.id'), 'weeks');
   await page.text('#revision-preview', /88\.000.*440\.000/);
   await page.reload();
-  assert.equal(await page.evaluate('document.querySelector("#weeks").value'), '5');
+  assert.equal(await page.evaluate('document.querySelector("#weeks").getAttribute("aria-valuetext")'), '5 semanas');
   await notVisible(page, '#navigation [data-go="account"]');
 
   await approveGuided(page);
