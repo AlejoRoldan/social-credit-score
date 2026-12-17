@@ -1,3 +1,4 @@
+import { effectiveAnnual } from "./cost-review.mjs";
 import { Plaza, PlazaEntry, LedgerHistory } from "./Plaza";
 import { canViewProject } from "../backend/domain/project-state.mjs";
 import { Circulo, GroupEntry, readGroup, storeGroup } from "./Circulo";
@@ -201,6 +202,18 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
           <Amount value={details.installment} />
         </b>
       </p>
+      <div className="sub mt-3">
+        Ejemplo ficticio ·{" "}
+        {effectiveAnnual(
+          details.amount,
+          Array(details.weeks).fill(details.installment),
+        ).toLocaleString("es-CO", {
+          style: "percent",
+          maximumFractionDigits: 2,
+        })}{" "}
+        EA estimada con pagos cada 7 días. Supera las referencias de usura de
+        diciembre de 2026. Solo para pruebas.
+      </div>
     </div>
   );
   const progress = (
@@ -802,7 +815,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                 <p className="error">
                   A 4 semanas el costo semanal supera el 2 % permitido por la
                   demo. Aunque el grupo apruebe, el desembolso quedará
-                  bloqueado. Prueba con 5 u 8 semanas.
+                  bloqueado. Ese filtro interno no verifica la tasa de usura.
                 </p>
               )}
             </div>

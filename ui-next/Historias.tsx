@@ -5,7 +5,7 @@ import { Bloom } from "./Jardin";
 export const stories = [
   [
     "¿Cuánto cuesta el crédito?",
-    "Diana recibe $300.000. Paga cinco cuotas de $66.000. En total devuelve $330.000.",
+    "Ejemplo de costo excesivo. Diana recibe $300.000. Paga cinco cuotas de $66.000. En total devuelve $330.000.",
     "¿Cuánto paga de intereses?",
     "$66.000",
     "$30.000",

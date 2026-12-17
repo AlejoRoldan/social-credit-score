@@ -301,6 +301,10 @@ export function Panorama({
           {hidden ? <EyeOff /> : <Eye />}
         </button>
       </div>
+      <p className="sub">
+        El 10 % fijo de estos ejemplos supera las referencias de usura de
+        diciembre de 2026. Solo para pruebas.
+      </p>
       <div className="ev-plan">
         <small>
           {index === 0

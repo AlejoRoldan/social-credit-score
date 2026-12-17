@@ -59,3 +59,7 @@ Se incluyen los módulos de dominio del piloto necesarios para ejecutar el front
 En Mi crédito, abre Cuota pendiente y ayuda. La elección de un motivo es privada en la interfaz de Diana. El registro queda asociado al crédito simulado y no contacta a nadie ni modifica el calendario. El selector de perfiles es una función de prueba sin autenticación. No introduzcas datos reales.
 
 Si termina una votación sin unanimidad, vuelve como Diana y elige Ver seguimiento. Puedes dejar la solicitud como está o cambiar el monto o el plazo y enviar una versión nueva al mismo grupo. Los votos anteriores no aplican a la nueva versión.
+
+## Revisión financiera
+
+Consulta [el análisis y sus supuestos](REVISION-FINANCIERA.md). El build genera también dist/Modelo-Entrevecinos.html para estudiar costos y expansión. La demo mantiene el 10 % ficticio y el filtro interno del piloto. No usar para operaciones reales.

@@ -151,7 +151,8 @@ export function Bienvenida({
               </div>
             </div>
             <p className="intro-small">
-              Puedes explorar otros plazos en el simulador.
+              Ejemplo ficticio. El 10 % fijo supera las referencias de usura de
+              diciembre de 2026.
             </p>
           </>
         )}
