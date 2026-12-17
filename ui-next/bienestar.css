@@ -1,0 +1,521 @@
+.dock:has([data-tab="progress"]) button {
+  font-size: clamp(0.65rem, 2.87vw, 0.78rem);
+  min-width: 0;
+}
+.dock [data-tab="progress"] .tab-content {
+  margin-top: -12px;
+  gap: 1px;
+}
+.dock [data-tab="progress"] svg {
+  width: 35px;
+  height: 35px;
+  padding: 6px;
+  background: linear-gradient(145deg, #fff8cf, #f6b876);
+  border-radius: 50%;
+  color: #164939;
+  box-shadow:
+    inset 0 2px 2px #fff9,
+    0 3px 10px #14423725;
+}
+.ev {
+  --glow: inset 0 2px 2px #fff, 0 6px 18px #143f3210;
+  --pine: #104a3e;
+  --gold: #ffdc94;
+}
+.ev :is(h1, h2) {
+  text-wrap: balance;
+}
+.ev h2 {
+  margin: 20px 0 10px;
+}
+.ev svg {
+  flex-shrink: 0;
+}
+.ev small,
+.ev-private {
+  font: 650 0.84rem/1.4 var(--font-sans);
+  display: block;
+}
+.ev-private {
+  padding: 6px 11px;
+  background: #ffffffaa;
+  box-shadow: var(--glow);
+  border-radius: 22px;
+  color: var(--pine);
+}
+.ev-glass,
+.ev-plan,
+.ev-story,
+.ev-cover {
+  border-radius: 24px;
+  box-shadow: var(--glow);
+  overflow: hidden;
+}
+.ev-glass {
+  background: linear-gradient(130deg, #ffffffa6, #fffdf3da);
+  backdrop-filter: blur(16px);
+  border: 1px solid #ffffffa6;
+}
+.ev-cover {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  height: clamp(210px, 56vw, 252px);
+  margin-top: 11px;
+  justify-content: flex-start;
+  background: var(--pine);
+  box-shadow: 0 10px 24px #203e3326;
+}
+.ev-garden {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.ev-cover:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #082f29d9, #082f2970 34%, transparent 60%);
+}
+.ev-cover-text {
+  margin-left: 5.4%;
+  width: 47%;
+  text-align: left;
+  color: white;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  font-size: 0.9rem;
+  text-shadow: 0 1px 3px #123b32;
+}
+.ev-cover-text small {
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: var(--gold);
+  font-size: 0.75rem;
+}
+.ev-cover strong {
+  font: 510 clamp(1.5rem, 6.9vw, 2rem)/1.07 var(--font-serif);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ev-cover b,
+.ev-story a {
+  margin-top: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 30px;
+  padding: 8px 14px;
+  background: #ffffff20;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff80;
+}
+.ev-row {
+  width: 100%;
+  padding: 10px 15px;
+  margin: 11px 0;
+  min-height: 60px;
+  text-align: left;
+  gap: 12px;
+  border-radius: 20px;
+}
+.ev-row span {
+  flex: 1;
+}
+.ev-row small,
+.ev-grid small {
+  color: #3c5e52;
+  margin-top: 2px;
+}
+.ev-hint {
+  margin: 11px 0;
+  background: linear-gradient(112deg, #ffe4c7, #fff9eede);
+}
+.ev-hint > svg:first-child,
+.ev-grid > button > svg:first-child {
+  width: 37px;
+  height: 37px;
+  color: var(--pine);
+  padding: 8px;
+  border-radius: 50%;
+  background: #fff9;
+  box-shadow: var(--glow);
+}
+.ev-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.ev-grid button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 15px;
+  text-align: left;
+  line-height: 1.3;
+  min-width: 0;
+}
+.ev-grid button:nth-child(1) {
+  background: linear-gradient(150deg, #d4eddd, #fffcf3e8);
+}
+.ev-grid button:nth-child(2) {
+  background: linear-gradient(150deg, #ffe2ad, #fffdf3ed);
+}
+.ev-grid button:nth-child(3) {
+  background: linear-gradient(150deg, #d4e3ed, #fffdf3eb);
+}
+.ev-grid button:nth-child(4) {
+  background: linear-gradient(150deg, #ffd6c7, #fffdf3eb);
+}
+.ev-grid button:last-child {
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+.ev-grid button:last-child span {
+  flex: 1;
+}
+.ev-full {
+  height: 260px;
+}
+.ev-full {
+  height: auto;
+  aspect-ratio: 352/260;
+}
+.ev-full:before {
+  background: linear-gradient(transparent 70%, #082e29ca);
+}
+.ev-caption {
+  position: absolute;
+  bottom: 14px;
+  left: 17px;
+  color: white;
+  font-weight: 750;
+}
+.ev-stamps,
+.ev-fields,
+.ev-lines {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0;
+}
+.ev-stamps button {
+  flex: 1;
+  flex-direction: column;
+  font-size: 0.77rem;
+  padding: 10px 0;
+  border-radius: 15px;
+}
+.ev-stamps button[aria-pressed="true"] {
+  background: white;
+  box-shadow: var(--glow);
+}
+.ev-info,
+.ev-feedback {
+  padding: 18px;
+  margin: 14px 0;
+  display: grid;
+  gap: 8px;
+}
+.ev-info h2,
+.ev-story h2,
+.ev-plan h2 {
+  margin: 0;
+}
+.ev-dial {
+  margin: 18px auto;
+  position: relative;
+  width: min(100%, 264px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    #fffdf5 40%,
+    #c6d7ce 43%,
+    #ffffff80 61%,
+    white
+  );
+  border-radius: 50%;
+  box-shadow: var(--glow);
+}
+.ev-dial button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(14% 0, 86% 0, 50% 50%);
+  min-height: 0;
+}
+.ev-dial svg {
+  width: 100%;
+  height: 100%;
+}
+.ev-dial button[aria-pressed="true"] svg,
+.ev-dial button:hover svg,
+.ev-dial button:focus-visible svg {
+  transform: scale(1.075);
+  filter: drop-shadow(0 3px 3px #143c3566);
+}
+.ev-dial > div {
+  position: absolute;
+  inset: 23%;
+  background: #fffef6de;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-shadow: var(--glow);
+}
+.ev-dial > div svg {
+  width: 26px;
+  height: 26px;
+  color: var(--pine);
+}
+.ev-dial strong,
+.ev-plan strong {
+  font: 550 1.45rem var(--font-serif);
+}
+.ev-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 13px 0;
+}
+.ev-chips button {
+  font-size: 0.87rem;
+  min-height: 44px;
+  border-radius: 24px;
+  padding: 7px 13px;
+  background: #fffdf6df;
+  box-shadow: var(--glow);
+}
+.ev-chips i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.ev-chips [aria-pressed="true"],
+.ev-row[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
+.ev label {
+  display: block;
+  font-weight: 750;
+  font-size: 0.92rem;
+  flex: 1;
+  min-width: 0;
+}
+.ev label input {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  padding: 13px;
+  border-radius: 15px;
+  border: 1px solid #abc5b8;
+  background: #fffdf8;
+  font-size: 1rem;
+}
+.ev-plan,
+.ev-story {
+  margin: 14px 0;
+  padding: 20px;
+  color: white;
+  background:
+    radial-gradient(ellipse at right top, #44795e, transparent 62%),
+    linear-gradient(140deg, #0a3c34, #105847);
+  display: grid;
+  gap: 9px;
+  box-shadow: 0 8px 17px #25483620;
+}
+.ev-plan small,
+.ev-story small {
+  color: #edf7e1;
+}
+.ev-plan input {
+  width: 100%;
+  accent-color: var(--gold);
+  min-height: 36px;
+  cursor: pointer;
+}
+.ev-plan strong,
+.ev-plan output,
+.ev-story h1 {
+  color: var(--gold);
+}
+.ev-plan output {
+  font-weight: 800;
+}
+.ev-track {
+  height: 9px;
+  background: #8bb9a064;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+.ev-track i {
+  display: block;
+  background: #198361;
+  height: 100%;
+  border-radius: inherit;
+}
+.ev-plan .ev-track i {
+  background: var(--gold);
+}
+.ev .cta {
+  position: relative;
+  margin-top: 14px;
+}
+.ev .cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.ev-lines i {
+  height: 5px;
+  flex: 1;
+  border-radius: 5px;
+  background: #c1d1c6;
+}
+.ev-lines .done {
+  background: #1b755c;
+}
+.ev-lines .on {
+  background: #c95026;
+}
+.ev-story h1 {
+  font-size: 1.75rem;
+}
+.ev-story a {
+  width: fit-content;
+  font-weight: 750;
+  margin: 6px 0;
+}
+.ev-story > svg,
+.ev-row > svg:first-child:not(:last-child) {
+  width: 44px;
+  height: 44px;
+}
+.ev-feedback {
+  background: #dceede;
+  border-radius: 20px;
+}
+.ev-trail p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 0 18px;
+  padding: 10px 0;
+  border-left: 2px dotted #9ab59f;
+  font-weight: 660;
+}
+.ev-trail svg {
+  margin-left: -19px;
+  background: #fffef7;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  padding: 4px;
+}
+@keyframes ev-sway {
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes ev-grow {
+  from {
+    opacity: 0;
+    scale: 0.48;
+  }
+  65% {
+    scale: 1.08;
+  }
+}
+@keyframes ev-spark {
+  to {
+    opacity: 0.34;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ev-sway {
+    transform-origin: 224px 178px;
+    animation: ev-sway 2.1s ease-in-out alternate 2;
+  }
+  .ev-light {
+    animation: ev-spark 1.2s ease-in-out alternate 4;
+  }
+  .ev-bloom,
+  .ev-feedback svg,
+  .ev-story > svg,
+  .ev-dial > div,
+  .ev-stamps button[aria-pressed="true"] svg {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ev-grow 0.52s ease-out;
+  }
+  .ev-track i,
+  .ev-dial svg {
+    transition: all 0.32s ease;
+  }
+}
+@media (max-width: 360px) {
+  .ev-grid button {
+    padding: 10px;
+  }
+  .ev-grid small {
+    font-size: 0.76rem;
+  }
+  .ev-cover-text {
+    font-size: 0.79rem;
+  }
+  .ev-plan {
+    padding: 15px;
+  }
+  .ev-stamps {
+    gap: 1px;
+  }
+  .ev-stamps button {
+    font-size: 0.7rem;
+  }
+}
+
+.ev-dial button[aria-pressed],
+.ev-dial button:hover {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.ev-dial button:focus-visible svg {
+  filter: drop-shadow(0 0 5px black);
+}
+.ev-plan input:focus-visible {
+  outline-color: #ffdc94;
+}
+.ev-grid button:last-child {
+  padding-block: 8px;
+}
+.ev-grid button {
+  gap: 5px;
+}
+.ev-full .ev-caption {
+  font-size: 0.9rem;
+}
+@keyframes butterfly {
+  to {
+    transform: translate(15px, -12px) rotate(12deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ev-fly {
+    transform-origin: 188px 84px;
+    animation: butterfly 1.1s ease-in-out 4 alternate;
+  }
+  .ev-full .ev-sway {
+    animation: ev-grow 0.6s ease-out;
+  }
+}
