@@ -1,3 +1,4 @@
+import { effectiveAnnual } from "./cost-review.mjs";
 import { Plaza, PlazaEntry, LedgerHistory } from "./Plaza";
 import { canViewProject } from "../backend/domain/project-state.mjs";
 import { Circulo, GroupEntry, readGroup, storeGroup } from "./Circulo";
@@ -41,9 +42,11 @@ import { Barrio, Circle, Portrait } from "./Barrio";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/fraunces/index.css";
 import "./style.css";
+import { Bienestar, paymentMemory } from "./Bienestar";
+import { Sprout } from "lucide-react";
 
 const money = (n: number) => "$" + n.toLocaleString("es-CO");
-const key = "entrevecinos-humanista-8";
+const key = "entrevecinos-humanista-9";
 const neighbors = D.supporters as readonly { id: string; name: string }[];
 const members = [D.applicant, ...neighbors];
 const css = getComputedStyle(document.documentElement);
@@ -119,6 +122,9 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   const tabs = [
     { key: "home", title: "Inicio", icon: House },
     { key: "people", title: "Círculo", icon: Users },
+    ...(owner && !sample
+      ? [{ key: "progress", title: "Progreso", icon: Sprout }]
+      : []),
     ...(fund ? [{ key: "fund", title: "Libreta", icon: Wallet }] : []),
     { key: "news", title: "Actividad", icon: Bell },
   ];
@@ -196,6 +202,18 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
           <Amount value={details.installment} />
         </b>
       </p>
+      <div className="sub mt-3">
+        Ejemplo ficticio ·{" "}
+        {effectiveAnnual(
+          details.amount,
+          Array(details.weeks).fill(details.installment),
+        ).toLocaleString("es-CO", {
+          style: "percent",
+          maximumFractionDigits: 2,
+        })}{" "}
+        EA estimada con pagos cada 7 días. Supera las referencias de usura de
+        diciembre de 2026. Solo para pruebas.
+      </div>
     </div>
   );
   const progress = (
@@ -255,6 +273,12 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
     </footer>
   );
   const back: Record<string, string> = {
+    garden: "progress",
+    trust: "progress",
+    goals: "progress",
+    outlook: "progress",
+    learn: "progress",
+    memory: "progress",
     reason: "sim",
     review: "reason",
     group: owner && !state.sent ? "review" : "home",
@@ -460,6 +484,27 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
         initial={atTab ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
       >
+        {owner &&
+          !sample &&
+          [
+            "progress",
+            "garden",
+            "trust",
+            "goals",
+            "outlook",
+            "learn",
+            "memory",
+          ].includes(page) && (
+            <Bienestar
+              page={page}
+              go={go}
+              state={state}
+              save={save}
+              group={group}
+              hidden={hidden}
+              hide={hide}
+            />
+          )}
         {step >= 0 && (
           <div className="steps">
             <span>Paso {step + 1} de 3</span>
@@ -770,7 +815,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                 <p className="error">
                   A 4 semanas el costo semanal supera el 2 % permitido por la
                   demo. Aunque el grupo apruebe, el desembolso quedará
-                  bloqueado. Prueba con 5 u 8 semanas.
+                  bloqueado. Ese filtro interno no verifica la tasa de usura.
                 </p>
               )}
             </div>
@@ -1068,12 +1113,15 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
               const number = account.next!.number;
               selectTicket(number);
               save(
-                (s) =>
-                  payNextInstallment(s, id, {
+                (s) => {
+                  const ok = payNextInstallment(s, id, {
                     requestId: account.requestId,
                     version: account.version,
                     number,
-                  }),
+                  });
+                  if (ok) paymentMemory(s, number, account.installments.length);
+                  return ok;
+                },
                 number === account.installments.length ? "finish" : "receipt",
               );
             })}
@@ -1181,7 +1229,8 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
             <h1>¿Reiniciar la demo?</h1>
             <p>
               Se borrarán el círculo, sus invitaciones, los proyectos, los
-              reconocimientos y los cambios de esta sesión.
+              reconocimientos, las metas, el jardín y los cambios de esta
+              sesión.
             </p>
             {action("Reiniciar", () => {
               try {
@@ -1211,6 +1260,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
           {tabs.map(({ key, title, icon: Icon }) => (
             <button
               key={key}
+              data-tab={key}
               aria-current={key === page ? "page" : undefined}
               onClick={() => go(key)}
             >

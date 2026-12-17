@@ -1,6 +1,20 @@
-# Entrevecinos V8
+# Entrevecinos V9
 
 Desde ui-next, ejecuta `npm ci` y `npm run build` con Node 22.12+ o 24. Abre `dist/index.html` en Chrome. Para desarrollar, ejecuta `npm run dev`. Para correr los recorridos en Chrome, usa `npm test`. La guía de marca se genera en `dist/Marca-Entrevecinos.html`. Los datos son ficticios y el estado se conserva en la pestaña. Las fechas corresponden al calendario fijo del escenario original. No hay pagos ni correos reales.
+
+## Mi progreso
+
+En el perfil de Diana, abre Progreso en el centro de la barra. Toca el jardín para ver las cinco etapas, incluidas las vistas previas de etapas pendientes. La primera meta, el primer avance, la primera meta cumplida, cada historia resuelta, la primera cuota y el cierre del crédito dejan recuerdos. Puedes completar las cinco etapas sin pedir dinero. Los recuerdos son permanentes dentro de la sesión y no intervienen en el crédito.
+
+- Mi confianza muestra indicadores separados del piloto y del jardín. Toca los segmentos o usa sus botones de texto.
+- Mis metas proyecta un aporte por semana desde hoy, redondeando hacia arriba a semanas completas. No hay depósitos. Se pueden editar los valores y crear varios planes personales.
+- Mi panorama usa el borrador o la solicitud y muestra el calendario del piloto al desembolsar. Compara los plazos sin alterar la solicitud. Cuatro semanas supera el límite del piloto.
+- Aprende contiene seis historias de práctica, independientes del módulo de evaluación del piloto.
+- Mi historia permite descargar una tarjeta SVG con una flor y el número de recuerdos. El resumen de la sesión permanece en la pantalla.
+
+La V9 usa almacenamiento de sesión separado de la V8. El cambio de perfil es una simulación local. No implementa autenticación ni protección de datos en un servidor. Reiniciar la demo en Actividad borra también el jardín y las metas.
+
+Con el proyecto compilado, `node bienestar-check.mjs` verifica el recorrido sin conexión a 320, 390 y 470 px. `node check.mjs` comprueba el panorama tras el pago final.
 
 ## Vida del círculo
 
@@ -45,3 +59,7 @@ Se incluyen los módulos de dominio del piloto necesarios para ejecutar el front
 En Mi crédito, abre Cuota pendiente y ayuda. La elección de un motivo es privada en la interfaz de Diana. El registro queda asociado al crédito simulado y no contacta a nadie ni modifica el calendario. El selector de perfiles es una función de prueba sin autenticación. No introduzcas datos reales.
 
 Si termina una votación sin unanimidad, vuelve como Diana y elige Ver seguimiento. Puedes dejar la solicitud como está o cambiar el monto o el plazo y enviar una versión nueva al mismo grupo. Los votos anteriores no aplican a la nueva versión.
+
+## Revisión financiera
+
+Consulta [el análisis y sus supuestos](REVISION-FINANCIERA.md). El build genera también dist/Modelo-Entrevecinos.html para estudiar costos y expansión. La demo mantiene el 10 % ficticio y el filtro interno del piloto. No usar para operaciones reales.

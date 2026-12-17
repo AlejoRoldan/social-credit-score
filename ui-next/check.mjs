@@ -102,6 +102,11 @@ try {
   await click("Comprobante de cuota 1");
   await p.getByText("$385.000").waitFor();
   await p.reload();
+  await click("Progreso");
+  await click("Mi panorama");
+  await p.getByText("¡Terminaste de pagar!").waitFor();
+  await p.getByText("$0", { exact: true }).waitFor();
+  await p.reload();
   await click("Ver cierre del crédito");
   await person("ana");
   assert((await p.getByText("Ver cierre del crédito").count()) === 0);
