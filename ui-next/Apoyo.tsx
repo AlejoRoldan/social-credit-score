@@ -18,7 +18,7 @@ import {
   helpReasons,
   payNextInstallment,
 } from "../backend/domain/loan-account-state.mjs";
-import * as D from "../backend/domain/demo-state.mjs";
+import * as D from "../backend/domain/v10-state.mjs";
 import { registerDisbursement } from "../backend/domain/finance-state.mjs";
 type Account = NonNullable<ReturnType<typeof getLoanAccount>>;
 type Plan = ReturnType<typeof D.createDemoState>["draft"];
@@ -381,6 +381,7 @@ export function Revision({
   const [draft, set] = useState<Plan>({
     amount: details.amount,
     reason: details.reason,
+    zone: details.zone,
     weeks: details.weeks,
   });
   const before = D.loanDetails(details),
@@ -429,10 +430,7 @@ export function Revision({
         ))}
       </div>
       {!valid ? (
-        <p className="error">
-          A 4 semanas el costo supera el límite de la demo. Aunque te aprueben,
-          el desembolso quedará bloqueado. Elige 5 u 8 semanas.
-        </p>
+        <p className="error">Revisa el costo y la vigencia antes de enviar.</p>
       ) : !changed ? (
         <p className="sub">
           Cambia el monto o el plazo para preparar otra propuesta.
@@ -444,7 +442,7 @@ export function Revision({
       )}
       <footer>
         <button
-          disabled={!changed}
+          disabled={!changed || !valid}
           className="cta"
           onClick={() => submit(draft)}
         >

@@ -97,7 +97,7 @@ try {
   await p.getByText(/0 sin leer/).waitFor();
   await p.evaluate(() =>
     sessionStorage.setItem(
-      "entrevecinos-9-grupo",
+      "entrevecinos-10-grupo",
       JSON.stringify({
         name: "Los del café",
         style: 0,

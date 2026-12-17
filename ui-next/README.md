@@ -1,6 +1,20 @@
-# Entrevecinos V9
+# Entrevecinos V10
 
 Desde ui-next, ejecuta `npm ci` y `npm run build` con Node 22.12+ o 24. Abre `dist/index.html` en Chrome. Para desarrollar, ejecuta `npm run dev`. Para correr los recorridos en Chrome, usa `npm test`. La guía de marca se genera en `dist/Marca-Entrevecinos.html`. Los datos son ficticios y el estado se conserva en la pestaña. Las fechas corresponden al calendario fijo del escenario original. No hay pagos ni correos reales.
+
+## Crédito con costos visibles
+
+Como Diana, entra en Simular mi préstamo. Elige Personal o Negocio urbano, ajusta monto y semanas y abre el detalle de las cuotas y la referencia de usura. Otra zona deja la clasificación pendiente y oculta la cotización. Los motivos disponibles corresponden al destino. Después de los cinco votos, la autorización compara la cotización aprobada con un nuevo cálculo. El recibo separa capital, interés, saldo de capital y cuotas restantes.
+
+En Actividad → Simular costos del operador, cambia el segmento, monto, plazo y pérdida. Prueba un descuento inicial de $12.000 o una fecha de enero de 2027. Restablecer controles recupera la fecha de prueba y los cargos en cero. El laboratorio es independiente de las solicitudes. Su acceso en la demo de Diana sirve para revisión, no implementa roles de producción.
+
+### Motor y límites
+
+- El módulo v10-state opta por el nuevo cálculo. El frontend anterior y sus reglas se mantienen para compatibilidad. En credit-engine-state, el catálogo CO-1908-2026-v1 aplica solo en diciembre de 2026. El recorrido local tiene reloj fijo al 17 de diciembre de 2026, no consulta un servicio de tasas. El laboratorio admite fechas variables. No extrapolar la referencia a los meses siguientes.
+- El destino personal supone consumo y ordinario. El destino de negocio supone una actividad económica urbana elegible para popular productivo urbano. Los supuestos del piloto no demuestran esa clasificación. El motor rechaza zona incierta, motivo incompatible y montos o plazos fuera de catálogo.
+- Tasas de estudio de 24 % y 40 % EA. Interés sobre saldo, pagos vencidos cada 7 días, base de 365 días. Se redondea la cuota hacia abajo al peso. La EA mostrada se obtiene descontando los flujos reales. Los intereses se redondean al peso y la última asignación cierra el capital. El motor compara el costo efectivo con la referencia y rechaza incluso cargos menores por política del piloto.
+- No hay fondos reales, autenticación ni persistencia de confianza. Antes de operar se requieren verificación documental, capacidad de pago, revisión jurídica, controles en servidor con fecha independiente, actualización de referencias, tratamiento de cambios de vigencia, mora, pagos anticipados y auditoría. La copia local de las condiciones votadas permite detectar inconsistencias de la demo, sin ofrecer protección contra quien controla el navegador.
+- La prueba motor-check.mjs verifica 18 planes, fechas, cargos, consistencia de pagos, votos y cambios de condiciones. Incluye pantallas de Chrome sin conexión en 320, 390 y 470 px.
 
 ## Mi progreso
 
@@ -8,11 +22,11 @@ En el perfil de Diana, abre Progreso en el centro de la barra. Toca el jardín p
 
 - Mi confianza muestra indicadores separados del piloto y del jardín. Toca los segmentos o usa sus botones de texto.
 - Mis metas proyecta un aporte por semana desde hoy, redondeando hacia arriba a semanas completas. No hay depósitos. Se pueden editar los valores y crear varios planes personales.
-- Mi panorama usa el borrador o la solicitud y muestra el calendario del piloto al desembolsar. Compara los plazos sin alterar la solicitud. Cuatro semanas supera el límite del piloto.
+- Mi panorama usa el borrador o la solicitud y muestra el calendario del piloto al desembolsar. Compara los plazos sin alterar la solicitud. La comparación recalcula el interés a cada plazo.
 - Aprende contiene seis historias de práctica, independientes del módulo de evaluación del piloto.
 - Mi historia permite descargar una tarjeta SVG con una flor y el número de recuerdos. El resumen de la sesión permanece en la pantalla.
 
-La V9 usa almacenamiento de sesión separado de la V8. El cambio de perfil es una simulación local. No implementa autenticación ni protección de datos en un servidor. Reiniciar la demo en Actividad borra también el jardín y las metas.
+La V10 usa almacenamiento de sesión separado de la V9. El cambio de perfil es una simulación local. No implementa autenticación ni protección de datos en un servidor. Reiniciar la demo en Actividad borra también el jardín y las metas.
 
 Con el proyecto compilado, `node bienestar-check.mjs` verifica el recorrido sin conexión a 320, 390 y 470 px. `node check.mjs` comprueba el panorama tras el pago final.
 
@@ -50,7 +64,7 @@ En Inicio, elige «Ver demos». Abre los ejemplos de ayuda privada, cuota pendie
 
 ## Desarrollo
 
-Con Node 22.12 o superior, desde ui-next usa npm ci y npm run dev. Compila con npm run build. El HTML autónomo se genera en dist. Con Chrome instalado, ejecuta node check.mjs para los cinco momentos y el flujo de ocho cuotas, node care-check.mjs para la ayuda, las cuotas pendientes y la revisión de propuestas, node limits.mjs para el límite de costo y el rechazo, y node tour.mjs para las transiciones compartidas. node contrast.mjs mide los pares de colores planos de la base.
+Con Node 22.12 o superior, desde ui-next usa npm ci y npm run dev. Compila con npm run build. El HTML autónomo se genera en dist. Con Chrome instalado, ejecuta node check.mjs para los cinco momentos y el flujo de ocho cuotas, node care-check.mjs para la ayuda, las cuotas pendientes y la revisión de propuestas, node limits.mjs para el plazo de cuatro semanas y el rechazo, y node tour.mjs para las transiciones compartidas. node contrast.mjs mide los pares de colores planos de la base.
 
 Se incluyen los módulos de dominio del piloto necesarios para ejecutar el frontend. El cambio de perfil es solo una herramienta de prueba. Las referencias y los comprobantes de la demo no tienen valor bancario.
 
@@ -62,4 +76,4 @@ Si termina una votación sin unanimidad, vuelve como Diana y elige Ver seguimien
 
 ## Revisión financiera
 
-Consulta [el análisis y sus supuestos](REVISION-FINANCIERA.md). El build genera también dist/Modelo-Entrevecinos.html para estudiar costos y expansión. La demo mantiene el 10 % ficticio y el filtro interno del piloto. No usar para operaciones reales.
+Consulta [el análisis y sus supuestos](REVISION-FINANCIERA.md). El build genera también dist/Modelo-Entrevecinos.html para estudiar costos y expansión. La V10 sustituye el 10 % fijo en el recorrido nuevo. El estudio conserva los datos históricos de la V9 para comparación. No usar para operaciones reales.

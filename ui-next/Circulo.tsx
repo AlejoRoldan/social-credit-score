@@ -14,7 +14,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import { supporters } from "../backend/domain/demo-state.mjs";
+import { supporters } from "../backend/domain/v10-state.mjs";
 import { Barrio, Portrait } from "./Barrio";
 import { Marca } from "./Marca";
 
@@ -31,7 +31,7 @@ const statusText = { waiting: "Pendiente", yes: "Se unió", no: "Declinó" };
 type Answer = keyof typeof statusText;
 type Invite = { id: string; note: string; answer: Answer };
 export type Group = { name: string; style: number; invites: Invite[] };
-const storeKey = "entrevecinos-9-grupo";
+const storeKey = "entrevecinos-10-grupo";
 export function readGroup(): Group | null {
   try {
     const g = JSON.parse(

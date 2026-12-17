@@ -25,6 +25,7 @@ export function getLoanAccount(state, profileId) {
       number,
       dueDate: date.toISOString().slice(0, 10),
       amountCop: application.installment,
+      ...(state.pricingVersion === 10 ? { allocation: application.schedule[index] } : {}),
       paid,
       reference: paid ? `SIM-V${version}-C${number}` : null,
     };

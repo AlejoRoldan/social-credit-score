@@ -1,3 +1,4 @@
+import { assess, verify, demoDate } from "./credit-engine-state.mjs";
 export const applicant = Object.freeze({
   id: 'diana',
   name: 'Diana',
@@ -136,8 +137,10 @@ export function submitApplication(state) {
   const confirmed = confirmedSupporters(state);
   if (confirmed.length < minimumSupporters) return false;
 
+  const next = makeVersion(1, state.draft, confirmed.map(({ id }) => id), state.pricingVersion);
+  if (!next) return false;
   state.requestId = newRequestId();
-  state.sent = makeVersion(1, state.draft, confirmed.map(({ id }) => id));
+  state.sent = next;
   return true;
 }
 
@@ -145,13 +148,21 @@ function newRound() {
   return { paused: false, votes: {} };
 }
 
-function makeVersion(version, details, electorate) {
+function makeVersion(version, details, electorate, pricingVersion) {
+  const plan = pricingVersion === 10 ? assess(details, demoDate).plan : loanDetails(details);
+  if (!plan) return null;
   return {
-    application: { applicant: { ...applicant }, ...loanDetails(details) },
+    application: { applicant: { ...applicant }, ...plan },
     recipients: Object.fromEntries(electorate.map((id) => [id, contributionLimit])),
     version,
     rounds: [newRound()],
   };
+}
+
+// Bind the round to the exact simulated quote. A change requires new votes.
+function matchesRound(current) {
+  const round = current.rounds.at(-1);
+  return Object.keys(round.votes).length === 0 || round.quoteSnapshot === JSON.stringify(current.application);
 }
 
 function currentVersion(state) {
@@ -179,7 +190,9 @@ export function getApplicationStatus(state, profileId) {
 
   const electorate = Object.keys(current.recipients);
   const round = describeRound(current.rounds.at(-1), electorate.length, current.rounds.length);
-  const cost = checkCost(current.application);
+  const cost = state.pricingVersion === 10 || current.application.policyId
+    ? { withinLimit: state.pricingVersion === 10 && verify(current.application, demoDate) && matchesRound(current) }
+    : checkCost(current.application);
   const { requestId } = state;
   const authorization = requestId && round.status === 'approved' && cost.withinLimit
     ? { id: `${requestId}:${current.version}`, version: current.version, principalCop: current.application.amount }
@@ -206,12 +219,13 @@ export function getInstallmentReminder(state, profileId) {
   const current = getApplicationStatus(state, profileId);
   const movement = current && getRecordedDisbursement(state);
   if (!movement || movement.version !== current.version) return null;
+  if (state.pricingVersion === 10 && !current.cost.withinLimit) return null;
 
   const { requestId } = movement;
   const intention = state.installmentIntention;
   return {
     requestId,
-    dueDate: firstInstallmentDueDate,
+    dueDate: state.pricingVersion === 10 ? current.application.schedule[0].dueDate : firstInstallmentDueDate,
     amountCop: current.application.installment,
     intention: intention?.requestId === requestId ? intention.value : null,
   };
@@ -259,8 +273,10 @@ export function submitRevision(state, profileId, version, details, electorate) {
   const sameElectorate = previousElectorate.length === recipients.size && previousElectorate.every((id) => recipients.has(id));
   if (amount === details.amount && reason === details.reason && weeks === details.weeks && sameElectorate) return false;
 
+  const next = makeVersion(current.version + 1, details, electorate, state.pricingVersion);
+  if (!next) return false;
   state.previousVersions = [...(state.previousVersions ?? []), current];
-  state.sent = makeVersion(current.version + 1, details, electorate);
+  state.sent = next;
   return true;
 }
 
@@ -280,9 +296,11 @@ export function recordVote(state, profileId, version, round, vote) {
   if (!current) return false;
 
   const activeRound = current.rounds.at(-1);
+  if (state.pricingVersion === 10 && (!verify(current.application, demoDate) || !matchesRound(current))) return false;
   if (Object.hasOwn(activeRound.votes, profileId)) return false;
 
-  const updatedRound = { ...activeRound, votes: { ...activeRound.votes, [profileId]: vote } };
+  const snapshot = state.pricingVersion === 10 ? { quoteSnapshot: JSON.stringify(current.application) } : {};
+  const updatedRound = { ...activeRound, ...snapshot, votes: { ...activeRound.votes, [profileId]: vote } };
   state.sent = { ...current, rounds: [...current.rounds.slice(0, -1), updatedRound] };
   return true;
 }

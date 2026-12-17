@@ -62,10 +62,10 @@ try {
   await click("Simular mi préstamo");
   await check();
   await click("4 sem.");
-  await p.locator(".error").waitFor();
+  await p.locator(".fc-total").getByText("$75.776", { exact: true }).waitFor();
   await click("8 sem.");
   await click("$400.000");
-  await p.getByText("$55.000").waitFor();
+  await p.locator(".fc-total").getByText("$50.934").waitFor();
   await click("Elegir motivo");
   await click("Cubrir un gasto");
   await click("Revisar solicitud");
@@ -100,7 +100,7 @@ try {
   await p.getByText("SIM-V1-C8").waitFor();
   await click("Ver mis cuotas");
   await click("Comprobante de cuota 1");
-  await p.getByText("$385.000").waitFor();
+  await p.getByText("$356.538").waitFor();
   await p.reload();
   await click("Progreso");
   await click("Mi panorama");

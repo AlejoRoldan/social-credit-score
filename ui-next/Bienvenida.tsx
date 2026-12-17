@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Marca, Manana } from "./Marca";
 import { Circle } from "./Barrio";
-import * as D from "../backend/domain/demo-state.mjs";
+import * as D from "../backend/domain/v10-state.mjs";
 const money = (x: number) => "$" + x.toLocaleString("es-CO");
 export function Bienvenida({
   done,
@@ -23,7 +23,12 @@ export function Bienvenida({
 }) {
   const [step, set] = useState(0);
   const [amount, choose] = useState(300000);
-  const plan = D.loanDetails({ amount, weeks: 5, reason: D.reasons[0] });
+  const plan = D.loanDetails({
+    amount,
+    weeks: 5,
+    reason: D.reasons[3],
+    zone: "personal",
+  });
   const titles = [
     "Cómo funciona",
     "Ver un ejemplo",
@@ -139,7 +144,7 @@ export function Bienvenida({
                 <dl>
                   {[
                     ["Diana recibe", amount],
-                    ["Interés total (10 %)", plan.interest],
+                    ["Interés total", plan.interest],
                     ["Total a pagar", plan.total],
                   ].map(([label, n]) => (
                     <div key={label}>
@@ -151,8 +156,8 @@ export function Bienvenida({
               </div>
             </div>
             <p className="intro-small">
-              Ejemplo ficticio. El 10 % fijo supera las referencias de usura de
-              diciembre de 2026.
+              Consumo · Hasta 24 % EA · Sin cargos adicionales. Simulación del
+              17 de diciembre de 2026.
             </p>
           </>
         )}

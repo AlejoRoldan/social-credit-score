@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { Plus, Check, Eye, EyeOff, Pencil, ChevronRight } from "lucide-react";
-import {
-  loanDetails,
-  terms,
-  checkCost,
-} from "../backend/domain/demo-state.mjs";
+import { loanDetails, terms, checkCost } from "../backend/domain/v10-state.mjs";
 import { getLoanAccount } from "../backend/domain/loan-account-state.mjs";
 import { Bloom } from "./Jardin";
 import type { Demo } from "./Plaza";
@@ -302,8 +298,8 @@ export function Panorama({
         </button>
       </div>
       <p className="sub">
-        El 10 % fijo de estos ejemplos supera las referencias de usura de
-        diciembre de 2026. Solo para pruebas.
+        {d.segment === "consumo" ? "Consumo" : "Popular productivo urbano"} ·
+        Sin cargos adicionales · Simulación del 17 dic 2026.
       </p>
       <div className="ev-plan">
         <small>
@@ -401,7 +397,7 @@ export function Panorama({
       </div>
       <h2>Comparar plazos</h2>
       <p className="sub">
-        Compara tu plazo con otro para el mismo monto. Tu plan permanece igual.
+        Compara el costo total y las cuotas sin cambiar tu solicitud.
       </p>
       <div className="ev-chips">
         {terms
@@ -418,16 +414,16 @@ export function Panorama({
       </div>
       <div className="ev-glass ev-info">
         {(!checkCost(d).withinLimit || !checkCost(cmp).withinLimit) && (
-          <p role="status">
-            El plazo de 4 semanas supera el límite del piloto. Solo se muestra
-            para comparar.
-          </p>
+          <p role="status">Plan por revisar.</p>
         )}
         {[d, cmp].map((opt) => (
           <div key={opt.weeks}>
             <div className="between">
               {opt.weeks} semanas <b>{m(opt.installment)} por semana</b>
             </div>
+            <p className="sub">
+              Interés total {m(opt.interest)} · Total {m(opt.total)}
+            </p>
             {!hidden && (
               <div className="ev-track">
                 <i style={{ width: 400 / opt.weeks + "%" }} />

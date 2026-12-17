@@ -36,10 +36,10 @@ try {
     }
     if (i === 2) {
       await click("$400.000");
-      await p.getByText("$88.000", { exact: true }).waitFor();
+      await p.getByText("$80.994", { exact: true }).waitFor();
       await click("Paso anterior");
       await click("Ver un ejemplo");
-      await p.getByText("$440.000", { exact: true }).waitFor();
+      await p.getByText("$404.970", { exact: true }).waitFor();
     }
     await click(action);
   }

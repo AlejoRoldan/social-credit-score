@@ -5,10 +5,10 @@ import { Bloom } from "./Jardin";
 export const stories = [
   [
     "¿Cuánto cuesta el crédito?",
-    "Ejemplo de costo excesivo. Diana recibe $300.000. Paga cinco cuotas de $66.000. En total devuelve $330.000.",
+    "Diana recibe $300.000 para uso personal. Paga cinco cuotas de $60.746. En total devuelve $303.730.",
     "¿Cuánto paga de intereses?",
-    "$66.000",
-    "$30.000",
+    "$60.746",
+    "$3.730",
     1,
     "Al total de las cuotas le restas lo que recibiste. La diferencia es el interés de este ejemplo.",
   ],

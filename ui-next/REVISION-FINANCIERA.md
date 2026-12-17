@@ -1,11 +1,15 @@
 # Entrevecinos · Revisión de crédito y expansión
 17 de diciembre de 2026 · Estudio de escenarios en pesos colombianos. No es una oferta ni un concepto de cumplimiento.
 
-## Decisión para revisión
+## Actualización de V10
+
+Los datos de la V9 que siguen son una línea base histórica. El nuevo simulador implementa las hipótesis de 24 % y 40 % EA y separa los costos del operador. Consulta [los controles y las limitaciones de la V10](README.md). El piloto anterior permanece independiente.
+
+## Decisión para revisión de la V9
 
 Mantener la V9 como demo. No habilitar dinero real con el 10 % fijo. El operador sería acreedor y asumiría los costos operativos. Antes de usar aportes de terceros, validar el vehículo de inversión, titularidad del dinero y restricciones de captación con asesoría colombiana. No utilizar recursos de los vecinos para fondear desembolsos sin ese análisis. Véase la [orientación de la SFC sobre captación](https://www.superfinanciera.gov.co/publicaciones/10115317/que-es-la-captacion-ilegal-de-dineros/).
 
-## Qué falla hoy
+## Qué fallaba en la V9
 
 En backend/domain/demo-state.mjs, loanDetails suma 10 % del principal y checkCost compara el interés simple dividido por monto y semanas con 2 % semanal. Ese promedio ignora la amortización y no prueba el cumplimiento. finance-state.mjs y los recorridos del piloto deben revisarse conjuntamente antes de sustituir la regla. Los avisos en la V9 no son controles de servidor.
 
