@@ -1,0 +1,448 @@
+body {
+  background:
+    radial-gradient(ellipse at 90% 20%, #ffdfc5, transparent 50%),
+    radial-gradient(ellipse at 0% 70%, #aacdbd, transparent 65%), #e7e9db;
+}
+.phone {
+  background:
+    radial-gradient(ellipse 85% 370px at 100% 4%, #f9dfc9aa, transparent),
+    radial-gradient(ellipse 88% 380px at 0% 45%, #d8e8d8, transparent), #faf7f0;
+  overflow-x: clip;
+}
+header {
+  height: 72px;
+}
+.demo {
+  font: 800 10px var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: #e0e9dc;
+  padding: 4px 6px;
+  border-radius: 7px;
+  margin-left: 4px;
+}
+.profile {
+  gap: 6px;
+  padding: 4px 11px 4px 5px;
+  border-radius: 32px;
+  background: #ffffff85;
+  border: 1px solid #fff9;
+  box-shadow: 0 4px 14px #50251408;
+}
+.portrait,
+.event .portrait {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.scene {
+  position: relative;
+}
+.hero {
+  margin-top: 18px;
+  padding: 19px 21px;
+  border-radius: 26px;
+  box-shadow: 0 12px 24px -12px #0e4f4577;
+}
+.hero:before {
+  z-index: 1;
+  pointer-events: none;
+}
+.hero .relative {
+  z-index: 2;
+}
+.hero .text-money {
+  font-weight: 480;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+  margin: 12px 0 5px;
+}
+.hero .text-gold,
+.privacy {
+  border-radius: 30px;
+  background: #ffffff20;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff50;
+  backdrop-filter: blur(7px);
+}
+.hero .text-gold {
+  width: fit-content;
+  padding: 9px 13px;
+  font-size: 0.89rem;
+  margin-top: 18px;
+}
+.hero .barrio {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.privacy {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  background: #123d39ab;
+}
+button.card {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  background: linear-gradient(120deg, #ffffff80, #fffefaed);
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 9px 26px -14px #43554538;
+  border: 1px solid #ffffffdb;
+}
+.stats strong {
+  font-size: clamp(1rem, 4.4vw, 1.22rem);
+  letter-spacing: -0.03em;
+}
+.stats .sub {
+  line-height: 1.45;
+}
+.wheel {
+  display: grid;
+  position: relative;
+  place-items: center;
+  aspect-ratio: 1;
+}
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.person {
+  width: 30%;
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 4px 9px #17393222;
+}
+.person .portrait {
+  width: 100%;
+  height: auto;
+}
+.beat {
+  background: #ffe4cf;
+  color: #ba4326;
+  display: grid;
+  place-items: center;
+  width: 34%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.event {
+  gap: 12px;
+  padding: 9px 0;
+}
+.event span {
+  color: #294339;
+}
+footer {
+  background: linear-gradient(#fcf9f19c, #faf8f1ee);
+  backdrop-filter: blur(13px);
+  border-top: 1px solid #fff;
+  border-radius: 24px 24px 0 0;
+}
+.cta {
+  background: linear-gradient(110deg, #b74020, #a6381b);
+  border-radius: 32px;
+  box-shadow:
+    inset 0 1px 1px #ffd7b188,
+    0 7px 16px -8px #982e1680;
+  position: relative;
+  overflow: hidden;
+}
+.cta svg {
+  border-radius: 50%;
+  background: #fff2;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+}
+button:hover {
+  text-decoration: none;
+}
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+  margin: 8px 0 18px;
+  font-weight: 700;
+}
+.steps i {
+  height: 5px;
+  background: #d5dfd7;
+  border-radius: 5px;
+  flex: 1;
+}
+.steps .filled {
+  background: var(--color-forest);
+}
+.ledger,
+.option,
+section.card {
+  background: #ffffffb8;
+  border: 1px solid #dbded5;
+}
+.ledger p:last-child {
+  background: #d9ecdf;
+  margin: 0 -12px;
+  padding-inline: 12px;
+  border-radius: 18px;
+}
+.option[aria-pressed="true"] {
+  background: #d8eadf;
+  border-color: #1e6349;
+}
+.distribution {
+  margin: 20px 0;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  background: linear-gradient(120deg, #083e36, #226353);
+  padding: 20px;
+  color: white;
+  border-radius: 24px;
+}
+.distribution strong {
+  display: block;
+  font: 500 var(--text-title) var(--font-serif);
+}
+.donut {
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.donut svg {
+  background: #11493d;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  padding: 17%;
+}
+.breakdown p:not(:first-child):before {
+  content: "";
+  width: 11px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #87bca3;
+}
+.breakdown p:nth-child(3):before {
+  background: #e98363;
+}
+.breakdown p:last-child:before {
+  background: #ffce88;
+}
+.breakdown b {
+  margin-left: auto;
+}
+.receipt {
+  display: flex;
+  gap: 8px;
+  background: #d5ebda;
+}
+@keyframes lift {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+@keyframes enter {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+  }
+}
+@keyframes cabin {
+  from {
+    transform: translate(-68px, 26.8px);
+  }
+}
+@keyframes returnRide {
+  from {
+    transform: translate(68px, -26.8px);
+  }
+}
+@keyframes pulse {
+  0%,
+  55%,
+  100% {
+    transform: scale(1);
+  }
+  25%,
+  75% {
+    transform: scale(1.16);
+  }
+}
+@keyframes appear {
+  from {
+    transform: scale(0.42);
+    opacity: 0;
+  }
+}
+@keyframes fillbar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes gleam {
+  0% {
+    transform: translateX(-200%) skew(-25deg);
+  }
+  100% {
+    transform: translateX(650%) skew(-25deg);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > :not(footer) {
+    animation: enter 0.34s cubic-bezier(0.2, 0.75, 0.15, 1) backwards;
+  }
+  [data-page="home"] main > :not(footer) {
+    animation-name: lift;
+  }
+  [data-page="home"] main > .card {
+    animation-delay: 0.1s;
+  }
+  [data-page="home"] main > .event {
+    animation-delay: 0.18s;
+  }
+  .sun {
+    animation: rise 1.5s ease-out backwards;
+  }
+  .ride {
+    animation: cabin 3.8s ease-in-out backwards;
+  }
+  .ride2 {
+    animation: returnRide 3.8s ease-in-out backwards;
+  }
+  .light {
+    animation: twinkle 1.6s ease 2;
+  }
+  .person {
+    animation: appear 0.52s cubic-bezier(0.22, 1.38, 0.35, 1) backwards;
+  }
+  .beat {
+    animation: pulse 1.25s 0.6s ease-in-out 2;
+  }
+  .bg-forest,
+  .steps .filled {
+    transform-origin: left;
+    animation: fillbar 0.55s 0.14s ease-out backwards;
+  }
+  .donut,
+  .receipt svg {
+    animation: appear 0.55s cubic-bezier(0.25, 1.35, 0.5, 1);
+  }
+  .cta:after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 21%;
+    background: linear-gradient(90deg, transparent, #fff3, transparent);
+    animation: gleam 1.2s 0.45s both;
+    pointer-events: none;
+  }
+  .cta:hover svg {
+    transform: translateX(3px);
+  }
+  .cta svg {
+    transition: transform 0.2s;
+  }
+}
+@media (max-width: 360px) {
+  .demo {
+    display: none;
+  }
+  .profile {
+    padding-right: 6px;
+  }
+  .hero {
+    padding: 16px;
+  }
+  .hero .barrio {
+    width: 116%;
+    left: -8%;
+  }
+  .hero .text-money {
+    font-size: 1.9rem;
+  }
+  .hero .text-note {
+    font-size: 0.82rem;
+  }
+  button.card {
+    padding: 12px;
+    gap: 10px;
+    grid-template-columns: 34% 1fr;
+  }
+  .distribution {
+    gap: 10px;
+  }
+  .distribution strong {
+    font-size: 1.65rem;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  footer,
+  .profile,
+  button.card,
+  .ledger,
+  .option {
+    background: #fffef9;
+  }
+  .hero .text-gold,
+  .privacy {
+    background: #113f36;
+  }
+}
+.privacy {
+  right: auto;
+  left: 158px;
+  top: 8px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.privacy svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  background: #133a3590;
+  box-shadow: inset 0 0 0 1px #ffffff50;
+}
+.hero .relative > div:first-child {
+  font-size: 1rem;
+}
+@media (max-width: 360px) {
+  .privacy {
+    left: 150px;
+    top: 4px;
+  }
+  .hero .barrio {
+    width: 105%;
+    left: 0;
+  }
+}

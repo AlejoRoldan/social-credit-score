@@ -1,0 +1,32 @@
+@theme {
+  --color-paper: #f8f5ec;
+  --color-sheet: #fffef9;
+  --color-ink: #122f29;
+  --color-muted: #50645b;
+  --color-forest: #104a3e;
+  --color-sage: #dcebdc;
+  --color-clay: #ac3d1c;
+  --color-gold: #ffcc76;
+  --color-coral: #ffe1d6;
+  --color-alert: #782708;
+  --color-rule: #d6dbce;
+  --font-sans: "Manrope Variable", Arial, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  --text-note: clamp(0.875rem, 3.6vw, 0.95rem);
+  --text-body: clamp(1rem, 4vw, 1.125rem);
+  --text-heading: clamp(1.4rem, 5.8vw, 1.65rem);
+  --text-title: clamp(2rem, 8vw, 2.6rem);
+  --text-money: clamp(2rem, 9vw, 2.85rem);
+  --spacing: 0.25rem;
+  --radius-card: 1.45rem;
+  --radius-control: 1rem;
+  --shadow-paper: inset 0 1px #ffffff54, 0 5px 16px #56411c0a;
+}
+:root {
+  --tap: 48px;
+  --press: 0.97;
+  --spring-mass: 1;
+  --spring-stiffness: 380;
+  --spring-damping: 36;
+  --gutter: clamp(16px, 5vw, 24px);
+}
