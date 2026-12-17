@@ -64,7 +64,7 @@ try {
   await p.getByLabel("Semana del crédito").press("ArrowRight");
   await shot("panorama");
   await click("4 semanas");
-  await p.getByText(/supera el límite/).waitFor();
+  await p.getByText(/Interés total.*3.104/).waitFor();
   await click("Ocultar saldo");
   assert(!(await p.locator("main").innerText()).includes("$"));
   await click("Mostrar saldo");
@@ -72,7 +72,7 @@ try {
   await click(/^Aprende/);
   await click(/Cuánto cuesta/);
   await shot("aprende");
-  await click("$66.000");
+  await click("$60.746");
   await p.getByText("Inténtalo de nuevo").waitFor();
   for (const [i, n] of [1, 0, 1, 0, 1, 0].entries()) {
     await p.locator(".ev-row").nth(n).click();

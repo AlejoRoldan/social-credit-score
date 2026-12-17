@@ -1,4 +1,4 @@
-import { effectiveAnnual } from "./cost-review.mjs";
+import { CostCard, Destino, Laboratorio } from "./Costo";
 import { Plaza, PlazaEntry, LedgerHistory } from "./Plaza";
 import { canViewProject } from "../backend/domain/project-state.mjs";
 import { Circulo, GroupEntry, readGroup, storeGroup } from "./Circulo";
@@ -36,7 +36,7 @@ import {
   EyeOff,
   ChevronDown,
 } from "lucide-react";
-import * as D from "../backend/domain/demo-state.mjs";
+import * as D from "../backend/domain/v10-state.mjs";
 import { getFinanceDashboard } from "../backend/domain/finance-state.mjs";
 import { Barrio, Circle, Portrait } from "./Barrio";
 import "@fontsource-variable/manrope/index.css";
@@ -46,7 +46,7 @@ import { Bienestar, paymentMemory } from "./Bienestar";
 import { Sprout } from "lucide-react";
 
 const money = (n: number) => "$" + n.toLocaleString("es-CO");
-const key = "entrevecinos-humanista-9";
+const key = "entrevecinos-humanista-10";
 const neighbors = D.supporters as readonly { id: string; name: string }[];
 const members = [D.applicant, ...neighbors];
 const css = getComputedStyle(document.documentElement);
@@ -66,21 +66,10 @@ function start() {
   } catch {}
   return D.createDemoState();
 }
-function Amount({ value }: { value: number }) {
-  return (
-    <motion.span
-      className="inline-block"
-      key={value}
-      initial={{ opacity: 0.6, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
-      {money(value)}
-    </motion.span>
-  );
-}
 function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   const [group, updateGroup] = useState(readGroup);
   const [ticket, selectTicket] = useState(1);
+  const [manual, reviewZone] = useState(false);
   const [hidden, hide] = useState(false);
   const [state, set] = useState(() => (sample ? scenario(sample) : start()));
   const [started, begin] = useState(false);
@@ -130,6 +119,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   ];
   const atTab = tabs.some((t) => t.key === page);
   function go(next: string) {
+    reviewZone(false);
     warn("");
     if (next === page) {
       window.scrollTo(0, 0);
@@ -157,6 +147,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   }
 
   function switchTo(next: string) {
+    reviewZone(false);
     profile(next);
     warn("");
     show("home");
@@ -185,37 +176,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   function change(patch: Partial<typeof state.draft>) {
     save((s) => D.updateDraft(s, { ...s.draft, ...patch }));
   }
-  const rows = (
-    <div className="ledger">
-      <p>
-        Recibes <b>{money(details.amount)}</b>
-      </p>
-      <p>
-        Interés total (10 %) <b>{money(details.interest)}</b>
-      </p>
-      <p>
-        Total a pagar <b>{money(details.total)}</b>
-      </p>
-      <p>
-        {details.weeks} cuotas de{" "}
-        <b>
-          <Amount value={details.installment} />
-        </b>
-      </p>
-      <div className="sub mt-3">
-        Ejemplo ficticio ·{" "}
-        {effectiveAnnual(
-          details.amount,
-          Array(details.weeks).fill(details.installment),
-        ).toLocaleString("es-CO", {
-          style: "percent",
-          maximumFractionDigits: 2,
-        })}{" "}
-        EA estimada con pagos cada 7 días. Supera las referencias de usura de
-        diciembre de 2026. Solo para pruebas.
-      </div>
-    </div>
-  );
+  const rows = <CostCard plan={details} />;
   const progress = (
     <div className="flex gap-2 my-3" aria-hidden>
       {Array.from(
@@ -273,6 +234,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
     </footer>
   );
   const back: Record<string, string> = {
+    lab: "news",
     garden: "progress",
     trust: "progress",
     goals: "progress",
@@ -649,6 +611,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
             {events}
           </>
         )}
+        {page === "lab" && owner && !sample && <Laboratorio />}
         {page === "news" && (
           <>
             <h1>Actividad</h1>
@@ -662,6 +625,13 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
             )}
             <p className="sub">Novedades de tu círculo de confianza.</p>
             <section className="glass-list">{events}</section>
+            {owner && !sample && (
+              <button className="option" onClick={() => go("lab")}>
+                <Coins />
+                Simular costos del operador
+                <ChevronRight />
+              </button>
+            )}
             {account && (
               <button className="option" onClick={() => go("loan")}>
                 Mis cuotas y comprobantes
@@ -769,76 +739,93 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
         {page === "sim" && (
           <>
             <h1>Simula tu préstamo</h1>
-            <p className="sub">Ajusta los valores y revisa cuánto pagarías.</p>
-            <section className="card mt-4">
-              {(["amount", "weeks"] as const).map((field) => {
-                const amount = field === "amount",
-                  values = amount ? D.amounts : D.terms;
-                const format = (n: number) => (amount ? money(n) : n + " sem.");
-                return (
-                  <div key={field} className="mb-3">
-                    <label htmlFor={field} className="between font-bold">
-                      {amount ? "¿Cuánto necesitas?" : "Plazo"}
-                      <span className="text-heading font-serif text-forest">
-                        {format(details[field])}
-                      </span>
-                    </label>
-                    <input
-                      id={field}
-                      aria-valuetext={format(details[field])}
-                      type="range"
-                      min={0}
-                      max={values.length - 1}
-                      value={values.indexOf(details[field])}
-                      onChange={(e) =>
-                        change({ [field]: values[+e.target.value] })
-                      }
-                    />
-                    <div className="between text-note">
-                      {values.map((n) => (
-                        <button
-                          key={n}
-                          aria-pressed={details[field] === n}
-                          onClick={() => change({ [field]: n })}
-                        >
-                          {format(n)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </section>
-            <div aria-live="polite">
-              {rows}
-              {!cost.withinLimit && (
-                <p className="error">
-                  A 4 semanas el costo semanal supera el 2 % permitido por la
-                  demo. Aunque el grupo apruebe, el desembolso quedará
-                  bloqueado. Ese filtro interno no verifica la tasa de usura.
-                </p>
-              )}
-            </div>
-            {action("Elegir motivo", () => go("reason"))}
+            <p className="sub">Ejemplo del 17 dic 2026 · Elige el destino.</p>
+            <Destino
+              zone={manual ? "rural" : details.zone}
+              choose={(zone) => {
+                reviewZone(zone === "rural");
+                if (zone !== "rural")
+                  change({
+                    zone,
+                    reason: D.reasons[zone === "personal" ? 3 : 0],
+                  });
+              }}
+            />
+            {manual ? (
+              <div role="alert" className="soft">
+                Revisión necesaria. Para actividades rurales o con zona sin
+                confirmar, el piloto no genera una cotización.
+              </div>
+            ) : (
+              <>
+                <section className="card mt-4">
+                  {(["amount", "weeks"] as const).map((field) => {
+                    const amount = field === "amount",
+                      values = amount ? D.amounts : D.terms;
+                    const format = (n: number) =>
+                      amount ? money(n) : n + " sem.";
+                    return (
+                      <div key={field} className="mb-3">
+                        <label htmlFor={field} className="between font-bold">
+                          {amount ? "¿Cuánto necesitas?" : "Plazo"}
+                          <span className="text-heading font-serif text-forest">
+                            {format(details[field])}
+                          </span>
+                        </label>
+                        <input
+                          id={field}
+                          aria-valuetext={format(details[field])}
+                          type="range"
+                          min={0}
+                          max={values.length - 1}
+                          value={values.indexOf(details[field])}
+                          onChange={(e) =>
+                            change({ [field]: values[+e.target.value] })
+                          }
+                        />
+                        <div className="between text-note">
+                          {values.map((n) => (
+                            <button
+                              key={n}
+                              aria-pressed={details[field] === n}
+                              onClick={() => change({ [field]: n })}
+                            >
+                              {format(n)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </section>
+                {rows}
+                {action("Elegir motivo", () => go("reason"))}
+              </>
+            )}
           </>
         )}
         {page === "reason" && (
           <>
             <h1>¿Para qué lo necesitas?</h1>
             <p className="sub">
-              Tus vecinos verán el motivo cuando envíes la solicitud.
+              Tus vecinos verán el motivo cuando envíes la solicitud.{" "}
+              {details.zone === "urbana"
+                ? "Este ejemplo supone una actividad económica en zona urbana."
+                : "Este ejemplo es para uso personal."}
             </p>
-            {D.reasons.map((r) => (
-              <button
-                key={r}
-                className="option"
-                aria-pressed={details.reason === r}
-                onClick={() => change({ reason: r })}
-              >
-                {r}
-                {details.reason === r && <Check />}
-              </button>
-            ))}
+            {D.reasons
+              .filter((_, i) => (details.zone === "personal" ? i >= 3 : i < 3))
+              .map((r) => (
+                <button
+                  key={r}
+                  className="option"
+                  aria-pressed={details.reason === r}
+                  onClick={() => change({ reason: r })}
+                >
+                  {r}
+                  {details.reason === r && <Check />}
+                </button>
+              ))}
             {action("Revisar solicitud", () => go("review"))}
           </>
         )}
@@ -849,8 +836,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
             {rows}
             {!cost.withinLimit && (
               <p className="error">
-                El costo supera el límite de la demo. No habrá desembolso con
-                este plazo.
+                La cotización requiere revisión. No habrá desembolso.
               </p>
             )}
             <button className="link" onClick={() => go("sim")}>
@@ -1096,8 +1082,22 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                 </b>
               </p>
               <p>
-                Saldo después del pago{" "}
+                Total de cuotas restantes{" "}
                 <b>{money(account.outstandingCop - account.next.amountCop)}</b>
+              </p>
+              <p>
+                Abono a capital{" "}
+                <b>
+                  {money(
+                    details.schedule[account.next.number - 1].principalCop,
+                  )}
+                </b>
+              </p>
+              <p>
+                Interés de la cuota{" "}
+                <b>
+                  {money(details.schedule[account.next.number - 1].interestCop)}
+                </b>
               </p>
               <p>
                 Vas a registrar <b>{money(account.next.amountCop)}</b>
@@ -1169,7 +1169,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
             <p>Se necesita la aprobación de todo el grupo.</p>
             {!cost.withinLimit && (
               <p className="error mt-3">
-                El plazo supera el límite de costo. No habrá desembolso.
+                La cotización requiere revisión. No habrá desembolso.
               </p>
             )}
             {inbox && (

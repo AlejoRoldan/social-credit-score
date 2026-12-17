@@ -19,7 +19,7 @@ import {
   payNextInstallment,
 } from "../backend/domain/loan-account-state.mjs";
 import { registerDisbursement } from "../backend/domain/finance-state.mjs";
-import * as D from "../backend/domain/demo-state.mjs";
+import * as D from "../backend/domain/v10-state.mjs";
 
 type Account = NonNullable<ReturnType<typeof getLoanAccount>>;
 const cop = (n: number) => "$" + n.toLocaleString("es-CO");
@@ -115,7 +115,7 @@ export function Milestone({
       {approved && (
         <p className={blocked ? "error" : "note"}>
           {blocked
-            ? "El costo supera el límite de la demo. El desembolso sigue bloqueado."
+            ? "Necesitamos revisar la cotización antes del desembolso."
             : "El desembolso aún está pendiente. Este ejercicio simula el crédito con dinero ficticio."}
         </p>
       )}
@@ -242,8 +242,15 @@ export function Ticket({ account: a, n }: { account: Account; n: number }) {
             ["Titular", "Diana"],
             ["Cuota", n + " de " + a.installments.length],
             ["Vencimiento", date(t.dueDate)],
+            ...(t.allocation
+              ? [
+                  ["Abono a capital", cop(t.allocation.principalCop)],
+                  ["Interés de la cuota", cop(t.allocation.interestCop)],
+                  ["Capital restante", cop(t.allocation.balance)],
+                ]
+              : []),
             [
-              "Saldo tras el pago",
+              "Cuotas por pagar",
               cop((a.installments.length - n) * t.amountCop),
             ],
             ["Referencia", t.reference],

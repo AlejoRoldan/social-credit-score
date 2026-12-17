@@ -1,6 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import * as D from "../backend/domain/demo-state.mjs";
+import * as D from "../backend/domain/v10-state.mjs";
 import { registerDisbursement } from "../backend/domain/finance-state.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -29,7 +29,7 @@ try {
     await p.waitForTimeout(350);
     await p.screenshot({ path: "dist/" + name + ".png" });
   };
-  const key = "entrevecinos-humanista-9";
+  const key = "entrevecinos-humanista-10";
   await click("Explorar las demos");
   await shot("guia");
   await p.getByText("Pedir ayuda en privado").first().click();
@@ -58,7 +58,7 @@ try {
   await p.getByText(/Nueva propuesta/).waitFor();
   await profile("ana");
   await click("Revisar y votar");
-  await p.getByText("$27.500").waitFor();
+  await p.locator(".fc-total").getByText("$25.467").waitFor();
   await click("Otros momentos");
   await click("Inicio");
   assert.equal(

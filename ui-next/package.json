@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node brand.cjs && node modelo.mjs",
-    "test": "npm run build && node economia-check.mjs && node intro-check.mjs && node circle-check.mjs && node plaza-check.mjs && node bienestar-check.mjs && node check.mjs && node care-check.mjs && node limits.mjs && node tour.mjs && node contrast.mjs"
+    "test": "npm run build && node motor-check.mjs && node economia-check.mjs && node intro-check.mjs && node circle-check.mjs && node plaza-check.mjs && node bienestar-check.mjs && node check.mjs && node care-check.mjs && node limits.mjs && node tour.mjs && node contrast.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",

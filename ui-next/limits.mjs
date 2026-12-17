@@ -1,6 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import * as D from "../backend/domain/demo-state.mjs";
+import * as D from "../backend/domain/v10-state.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -23,20 +23,21 @@ try {
       );
     await p.evaluate(
       (s) =>
-        sessionStorage.setItem("entrevecinos-humanista-9", JSON.stringify(s)),
+        sessionStorage.setItem("entrevecinos-humanista-10", JSON.stringify(s)),
       s,
     );
     await p.reload();
     if (weeks === 4) {
       await btn("Ver aprobación").click();
-      await p.locator(".error").waitFor();
+      await btn("Simular desembolso").waitFor();
+      continue;
     } else {
       await btn("Ver seguimiento").click();
       await p.getByRole("heading", { name: "Solicitud no aprobada" }).waitFor();
     }
     assert.equal(await btn("Simular desembolso").count(), 0);
   }
-  console.log("Límite y voto negativo verificados");
+  console.log("Cuatro semanas y voto negativo verificados");
 } finally {
   await browser.close();
 }
