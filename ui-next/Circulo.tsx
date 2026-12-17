@@ -31,7 +31,7 @@ const statusText = { waiting: "Pendiente", yes: "Se unió", no: "Declinó" };
 type Answer = keyof typeof statusText;
 type Invite = { id: string; note: string; answer: Answer };
 export type Group = { name: string; style: number; invites: Invite[] };
-const storeKey = "entrevecinos-7-grupo";
+const storeKey = "entrevecinos-8-grupo";
 export function readGroup(): Group | null {
   try {
     const g = JSON.parse(
