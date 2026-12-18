@@ -1,4 +1,33 @@
-# Entrevecinos V10
+# Entrevecinos V11
+
+## Centro de operaciones y aportes
+
+Desde ui-next ejecuta npm ci y npm run build. Los tres HTML de dist funcionan sin red. El centro se abre directamente en Operaciones.html y desde Actividad con Diana en index.html. Inversionistas.html abre el simulador sin navegación de administración. Son entradas de prueba al mismo paquete. No hay autenticación, autorización de usuarios, envío de datos ni recepción de fondos. Usa únicamente datos ficticios.
+
+### Gestión de la cartera
+
+El corte ficticio del 17 de diciembre de 2026 usa un generador determinista de créditos y calendarios semanales. Se emplea el motor V10 como plantilla para ejemplos históricos, sin inferir tasas legales pasadas. Son 2.639 registros, 909 activos. La participación de capital en mora incluye todo el saldo de créditos con al menos un día de atraso. La gráfica circular cuenta operaciones por tramo. Las cuotas vencidas incluyen la fracción de interés pendiente. Las señales de impacto son ilustrativas y no identifican personas únicas ni miden causalidad.
+
+En Cartera, busca por barrio o código, abre el registro, marca seguimiento o confirma el pago simulado de una cuota exigible. Cambia el capital pendiente y la caja se incrementa por el importe de la cuota. La pestaña conserva esos cambios al recargar. Liquidez parte de $68.500.000 ficticios, muestra la reserva y proyecta las siguientes cuatro semanas de cobros sin nuevos desembolsos ni egresos. Rentabilidad usa el escenario unitario V10 con fondeo al 12 % EA y costos de referencia. La prueba de pérdida de Riesgo es independiente de Rentabilidad.
+
+### Proyección a 36 meses
+
+El modelo representa un negocio nuevo. No suma el capital de la cartera ficticia. Compara un aporte patrimonial con un préstamo al operador, en corridas separadas. Los importes son COP y los supuestos de ejemplo carecen de garantía. No hay contratos ni oferta de inversión. Los escenarios predeterminados conservan aporte, valoración, tasa y reparto. Las otras variables vuelven a las de cada caso.
+
+- La demanda crece mensualmente. Se distribuye en 156 semanas y se limita por caja, reserva sobre capital, gastos y obligaciones. Los planes de 4, 5 u 8 semanas emplean las cuotas de V10. Se usa una pérdida constante sobre capital e intereses cobrados. Los costos variables se pagan en la originación. La proyección no incluye el costo de fondeo del módulo unitario porque calcula por separado el interés de deuda o las distribuciones al socio.
+- Los fondos propios se suponen líquidos al inicio. Los egresos fijos son mensuales. La provisión configurable se descuenta sobre el resultado positivo al cierre anual y no es una liquidación fiscal. Una insuficiencia al cierre suspende nuevas colocaciones. Con caja negativa se muestra el déficit teórico de continuar con gastos fijos. No se inyectan recursos adicionales.
+- Préstamo al operador con pagos mensuales de intereses cuando hay caja y principal al mes 36. Se mantiene el interés vencido sin capitalización. Se reserva principal al acercarse el vencimiento. La TIR resuelve el valor presente de cobros mensuales contra el desembolso inicial y anualiza la tasa mensual. Se excluyen saldos no cobrados. Sin cobros no se estima TIR.
+- Participación calculada sobre valoración previa más aporte. Reparto anual sobre utilidades acumuladas después de pérdidas y distribuciones anteriores, limitado por caja tras reserva y un mes de fijos. La estimación patrimonial es la fracción de caja y cartera neta de pérdida, con piso de cero. No hay venta de la participación ni devolución automática. Una valoración previa distinta de los recursos propios cambia la diferencia entre precio pagado y valor contable.
+- Exportar CSV descarga dos series de 36 meses y sus supuestos. Los valores monetarios se redondean a pesos en la presentación. La TIR y el resto de cálculos se realizan sin esos redondeos.
+
+Antes de usar este modelo con terceros, validar la estructura, las autorizaciones aplicables, el tratamiento de pérdidas y distribuciones, la tributación y los contratos con especialistas en Colombia. El modelo no verifica el régimen de financiación ni actualiza automáticamente las tasas futuras. Consultar la [guía de la SFC sobre financiación colaborativa](https://www.superfinanciera.gov.co/publicaciones/10115001/superfinanciera-presenta-guias-practicas-sobre-financiacion-colaborativa-en-colombia/).
+
+### Verificación
+
+Con Chrome instalado, npm test compila y comprueba las entradas y los recorridos anteriores. La prueba operaciones-check.mjs revisa los saldos mensuales, pagos y pendientes, escenarios de pérdida, exportación y cinco anchos de pantalla. Los supuestos comerciales son ilustrativos. La interfaz no está conectada a una base de cartera real.
+
+## App del vecino
+
 
 Desde ui-next, ejecuta `npm ci` y `npm run build` con Node 22.12+ o 24. Abre `dist/index.html` en Chrome. Para desarrollar, ejecuta `npm run dev`. Para correr los recorridos en Chrome, usa `npm test`. La guía de marca se genera en `dist/Marca-Entrevecinos.html`. Los datos son ficticios y el estado se conserva en la pestaña. Las fechas corresponden al calendario fijo del escenario original. No hay pagos ni correos reales.
 
@@ -26,7 +55,7 @@ En el perfil de Diana, abre Progreso en el centro de la barra. Toca el jardín p
 - Aprende contiene seis historias de práctica, independientes del módulo de evaluación del piloto.
 - Mi historia permite descargar una tarjeta SVG con una flor y el número de recuerdos. El resumen de la sesión permanece en la pantalla.
 
-La V10 usa almacenamiento de sesión separado de la V9. El cambio de perfil es una simulación local. No implementa autenticación ni protección de datos en un servidor. Reiniciar la demo en Actividad borra también el jardín y las metas.
+La V11 usa almacenamiento de sesión separado de la V10. El cambio de perfil es una simulación local. No implementa autenticación ni protección de datos en un servidor. Reiniciar la demo en Actividad borra también el jardín y las metas.
 
 Con el proyecto compilado, `node bienestar-check.mjs` verifica el recorrido sin conexión a 320, 390 y 470 px. `node check.mjs` comprueba el panorama tras el pago final.
 
