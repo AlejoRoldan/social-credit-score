@@ -1,8 +1,113 @@
 # Entrevecinos
 
-Entrevecinos permite explorar el crédito comunitario en Medellín desde la perspectiva de quien pide un préstamo, su círculo de confianza, el operador, los inversionistas y las instituciones aliadas. La **V13** añade un portal para diseñar un programa social, simular su costo y presentar un informe de impacto.
+**Crédito comunitario, gestión de fondos rotativos y reportes de microfinanzas para América Latina**
 
-[Inicio rápido](#inicio-rápido) · [Guía por perfil](#guía-por-perfil) · [Stack tecnológico](#stack-tecnológico) · [Pruebas](#pruebas) · [Documentación](#documentación)
+Queremos que Entrevecinos sea la herramienta digital preferida de las **fundaciones, entidades financieras, cooperativas, fondos de empleados y programas sociales** que administran crédito rotativo en América Latina. La meta es que cada organización pueda seguir el recorrido de sus recursos, invitar a inversionistas privados y rendir cuentas sobre sus programas de microfinanzas y el financiamiento de micro, pequeñas y medianas empresas (mipymes).
+
+**Hoy puedes probar la V13** con datos ficticios de Medellín y valores en pesos colombianos (COP). Puedes diseñar un programa, explorar la cartera, simular aportes y generar un informe. La gestión real de fondos por institución, la vinculación de inversionistas privados y la operación en varios países forman parte de la [hoja de ruta](#hoja-de-ruta).
+
+[Guía visual en PDF](docs/visual/v13/guia.pdf) · [Informe de impacto en PDF](docs/visual/v13/informe.pdf) · [Comprobante de cuota en PDF](docs/visual/v13/comprobante.pdf)
+
+[![Portal institucional de Fundación Raíces con el programa Emprendedoras del valle y sus indicadores simulados](docs/visual/v13/portal.jpg)](docs/visual/v13/portal.jpg)
+
+[Recorrido visual](#recorrido-visual) · [Inicio rápido](#inicio-rápido) · [Guía por perfil](#guía-por-perfil) · [Stack tecnológico](#stack-tecnológico) · [Pruebas](#pruebas) · [Documentación](#documentación)
+
+## Cómo funcionaría un fondo rotativo
+
+Una fundación destina **$100 millones** a crédito para pequeños negocios. Desembolsa $60 millones y conserva $40 millones en caja. Al recuperar $12 millones de capital, tendría $52 millones en caja y $48 millones de capital pendiente. Si vuelve a prestar $10 millones, habrá desembolsado $70 millones en total con el mismo fondo.
+
+| Movimiento ilustrativo | Caja del fondo | Capital pendiente | Desembolsos acumulados |
+| --- | ---: | ---: | ---: |
+| Aporte inicial | $100 M | $0 | $0 |
+| Primera colocación | $40 M | $60 M | $60 M |
+| Recuperación de capital | $52 M | $48 M | $60 M |
+| Nueva colocación | $42 M | $58 M | $70 M |
+
+Este ejemplo de diseño supone que no hay intereses, gastos, restricciones ni pérdidas. El objetivo es distinguir **cuánto dinero queda disponible, cuánto está prestado y cuánto se ha movilizado**. Una reserva de primera pérdida como la que simula la V13 cubre pérdidas de capital bajo ciertas condiciones y se administra por separado de la caja para prestar.
+
+## Recorrido visual
+
+Las capturas provienen de la V13. Abre cada sección para ampliarlas o consulta la [guía de seis páginas](docs/visual/v13/guia.pdf) sin instalar el proyecto.
+
+<details>
+<summary><strong>1. Fundación o entidad financiera · Elegir territorio y diseñar un programa</strong></summary>
+
+Selecciona la población, el área de intervención y la duración. El mapa muestra demanda ficticia agregada. Ajusta el presupuesto para ver cuánto se aplicaría y cuánto quedaría disponible.
+
+![Mapa esquemático del Valle de Aburrá con filtros de municipio y población](docs/visual/v13/territorios.jpg)
+
+![Diseñador del programa con identidad compartida y resumen del presupuesto](docs/visual/v13/programa.jpg)
+
+</details>
+
+<details>
+<summary><strong>2. Operador · Revisar cartera, mora, seguimiento y liquidez</strong></summary>
+
+El resumen permite localizar casos prioritarios. En Cartera se puede abrir un crédito y simular el registro de una cuota.
+
+![Centro de operaciones con evolución de cartera, estado de cuotas y prioridades](docs/visual/v13/operaciones.jpg)
+
+![Listado ficticio de cartera con filtros de mora y seguimiento](docs/visual/v13/cartera.jpg)
+
+</details>
+
+<details>
+<summary><strong>3. Vecino · Consultar un préstamo, revisar un pago y explorar metas</strong></summary>
+
+| Inicio | Comprobante | Jardín financiero |
+| --- | --- | --- |
+| ![Inicio de Diana](docs/visual/v13/inicio.jpg) | ![Cuota simulada con desglose de capital e interés](docs/visual/v13/comprobante.jpg) | ![Panel de progreso y metas](docs/visual/v13/progreso.jpg) |
+
+[Ver el comprobante en PDF](docs/visual/v13/comprobante.pdf). Es una muestra sin validez bancaria.
+
+</details>
+
+<details>
+<summary><strong>4. Aportante y operador · Explorar fuentes de financiación</strong></summary>
+
+Compara deuda y participación patrimonial a 36 meses. Prueba después qué ocurre si se agota una cobertura o se pierde un contrato B2B. Los resultados son escenarios hipotéticos.
+
+![Simulador de aportes al operador con escenarios y flujos mensuales](docs/visual/v13/inversion.jpg)
+
+![Financiación mixta con aportes institucionales, primera pérdida y licencias](docs/visual/v13/mixta.jpg)
+
+</details>
+
+<details>
+<summary><strong>5. Equipo de programa · Comparar alternativas y cotizar el servicio</strong></summary>
+
+Compara el apoyo por crédito con la primera pérdida. Revisa por separado la factura que pagaría el aliado por plataforma y uso.
+
+![Comparación de modalidades de cobertura](docs/visual/v13/impacto.jpg)
+
+![Planes Semilla, Comunidad y Territorio con tarifas editables](docs/visual/v13/planes.jpg)
+
+</details>
+
+<details>
+<summary><strong>6. Dirección y junta · Revisar la ejecución y presentar resultados</strong></summary>
+
+[Consulta el informe institucional en PDF](docs/visual/v13/informe.pdf). En el ejemplo, el fondo aplica $9.232.360 y la factura B2B suma $24.192.000. El gasto conjunto estimado es $33.424.360. Los $648 millones desembolsados corresponden al volumen de créditos simulados, no al gasto del aliado.
+
+![Informe de impacto con evolución mensual y alcance estimado](docs/visual/v13/informe.jpg)
+
+![Detalle mensual de ejecución, saldo y costos institucionales](docs/visual/v13/confianza.jpg)
+
+</details>
+
+## Hoja de ruta
+
+Estas son prioridades propuestas para evolucionar desde la demostración hacia una plataforma regional. Cada etapa tiene una pregunta que debe poder responder una institución.
+
+| Etapa propuesta | Pregunta de la institución | Capacidad por construir |
+| --- | --- | --- |
+| 1. Fondos rotativos | ¿Qué capital puedo volver a prestar hoy? | Separar organizaciones, programas y fondos. Registrar aportes, desembolsos, recaudos, reservas, gastos y reversos con responsables y conciliación de caja. |
+| 2. Reportes de microfinanzas | ¿Puedo explicar cada cifra del cierre mensual? | Generar cortes por fondo con saldo de cartera, mora a 30 y 90 días, pérdidas, recuperación y rotación. Incluir fecha de corte, definición de cada indicador y vínculo con sus movimientos. |
+| 3. Finanzas de mipymes | ¿Cómo evoluciona el negocio que recibe el crédito? | Con autorización, registrar ventas, costos, flujo de caja, deuda y destino del crédito. Separar la información del hogar y del negocio. Distinguir empresas únicas de créditos repetidos. |
+| 4. Inversionistas privados | ¿Qué puedo compartir con un aportante y cómo rindo cuentas? | Invitar por programa, limitar el acceso, presentar riesgos y escenarios, distinguir el compromiso del dinero recibido y generar estados de cuenta. Validar la estructura de cada país antes de habilitar operaciones reales. |
+| 5. Expansión en Latinoamérica | ¿Cómo comparar programas de distintos países? | Configurar monedas, calendarios, formatos, idiomas y reglas locales versionadas. Mantener la moneda original y documentar la conversión usada en reportes consolidados. |
+
+**Primera prueba sugerida.** Trabajar con una fundación y dos fondos separados. Reproducir un cierre mensual con datos de prueba, registrar una recuperación parcial, corregir un pago y volver a colocar capital. El piloto tendría que demostrar que cada saldo se explica con sus movimientos y que los permisos impiden consultar datos de otra organización.
 
 ## Qué versión abrir
 
