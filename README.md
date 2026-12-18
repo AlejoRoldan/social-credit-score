@@ -4,7 +4,13 @@
 
 Queremos que Entrevecinos sea la herramienta digital preferida de las **fundaciones, entidades financieras, cooperativas, fondos de empleados y programas sociales** que administran crédito rotativo en América Latina. La meta es que cada organización pueda seguir el recorrido de sus recursos, invitar a inversionistas privados y rendir cuentas sobre sus programas de microfinanzas y el financiamiento de micro, pequeñas y medianas empresas (mipymes).
 
-**Hoy puedes probar la V13** con datos ficticios de Medellín y valores en pesos colombianos (COP). Puedes diseñar un programa, explorar la cartera, simular aportes y generar un informe. La gestión real de fondos por institución, la vinculación de inversionistas privados y la operación en varios países forman parte de la [hoja de ruta](#hoja-de-ruta).
+**V14 · Fondos rotativos.** Gestiona fondos separados por institución, registra créditos sin interés y recaudos, reserva caja, solicita una segunda aprobación y genera un cierre mensual. El MVP opera con datos ficticios en COP. La vinculación de inversionistas privados y la operación regional siguen en la [hoja de ruta](#hoja-de-ruta).
+
+[Guía V14 y permisos](docs/visual/v14/README.md) · [Informe para junta](docs/visual/v14/informe.pdf) · [Libro Excel](docs/visual/v14/fondo.xlsx) · [Vista móvil](docs/visual/v14/movil.png)
+
+[![Fondos rotativos con caja disponible, cartera, recuperación y diagrama del capital](docs/visual/v14/fondos.png)](docs/visual/v14/fondos.png)
+
+**V13 · Portal de aliados.** Diseña programas, explora escenarios de financiación y presenta el informe de impacto.
 
 [Guía visual en PDF](docs/visual/v13/guia.pdf) · [Informe de impacto en PDF](docs/visual/v13/informe.pdf) · [Comprobante de cuota en PDF](docs/visual/v13/comprobante.pdf)
 
@@ -12,7 +18,7 @@ Queremos que Entrevecinos sea la herramienta digital preferida de las **fundacio
 
 [Recorrido visual](#recorrido-visual) · [Inicio rápido](#inicio-rápido) · [Guía por perfil](#guía-por-perfil) · [Stack tecnológico](#stack-tecnológico) · [Pruebas](#pruebas) · [Documentación](#documentación)
 
-## Cómo funcionaría un fondo rotativo
+## Cómo funciona un fondo rotativo
 
 Una fundación destina **$100 millones** a crédito para pequeños negocios. Desembolsa $60 millones y conserva $40 millones en caja. Al recuperar $12 millones de capital, tendría $52 millones en caja y $48 millones de capital pendiente. Si vuelve a prestar $10 millones, habrá desembolsado $70 millones en total con el mismo fondo.
 
@@ -23,7 +29,9 @@ Una fundación destina **$100 millones** a crédito para pequeños negocios. Des
 | Recuperación de capital | $52 M | $48 M | $60 M |
 | Nueva colocación | $42 M | $58 M | $70 M |
 
-Este ejemplo de diseño supone que no hay intereses, gastos, restricciones ni pérdidas. El objetivo es distinguir **cuánto dinero queda disponible, cuánto está prestado y cuánto se ha movilizado**. Una reserva de primera pérdida como la que simula la V13 cubre pérdidas de capital bajo ciertas condiciones y se administra por separado de la caja para prestar.
+En la V14, hay $4 millones de reserva al iniciar el ejercicio. Por eso, de los $52 millones en caja solo $48 millones están disponibles antes de la nueva colocación.
+
+El ejemplo de la tabla supone que no hay intereses, gastos, restricciones ni pérdidas. El objetivo es distinguir **cuánto dinero queda disponible, cuánto está prestado y cuánto se ha movilizado**. Una reserva de primera pérdida como la que simula la V13 cubre pérdidas de capital bajo ciertas condiciones y se administra por separado de la caja para prestar.
 
 ## Recorrido visual
 
@@ -101,18 +109,19 @@ Estas son prioridades propuestas para evolucionar desde la demostración hacia u
 
 | Etapa propuesta | Pregunta de la institución | Capacidad por construir |
 | --- | --- | --- |
-| 1. Fondos rotativos | ¿Qué capital puedo volver a prestar hoy? | Separar organizaciones, programas y fondos. Registrar aportes, desembolsos, recaudos, reservas, gastos y reversos con responsables y conciliación de caja. |
-| 2. Reportes de microfinanzas | ¿Puedo explicar cada cifra del cierre mensual? | Generar cortes por fondo con saldo de cartera, mora a 30 y 90 días, pérdidas, recuperación y rotación. Incluir fecha de corte, definición de cada indicador y vínculo con sus movimientos. |
+| 1. Fondos rotativos · MVP V14 | ¿Qué capital puedo volver a prestar hoy? | Ya hay separación institucional y conciliación manual. Faltan usuarios individuales, conciliación bancaria automática y controles para operar con recursos reales. |
+| 2. Reportes de microfinanzas | ¿Puedo explicar cada cifra del cierre mensual? | La V14 entrega indicadores y cortes por fondo. Quedan pendientes la consolidación entre fondos, las pérdidas realizadas y un historial comparable entre períodos. |
 | 3. Finanzas de mipymes | ¿Cómo evoluciona el negocio que recibe el crédito? | Con autorización, registrar ventas, costos, flujo de caja, deuda y destino del crédito. Separar la información del hogar y del negocio. Distinguir empresas únicas de créditos repetidos. |
 | 4. Inversionistas privados | ¿Qué puedo compartir con un aportante y cómo rindo cuentas? | Invitar por programa, limitar el acceso, presentar riesgos y escenarios, distinguir el compromiso del dinero recibido y generar estados de cuenta. Validar la estructura de cada país antes de habilitar operaciones reales. |
 | 5. Expansión en Latinoamérica | ¿Cómo comparar programas de distintos países? | Configurar monedas, calendarios, formatos, idiomas y reglas locales versionadas. Mantener la moneda original y documentar la conversión usada en reportes consolidados. |
 
-**Primera prueba sugerida.** Trabajar con una fundación y dos fondos separados. Reproducir un cierre mensual con datos de prueba, registrar una recuperación parcial, corregir un pago y volver a colocar capital. El piloto tendría que demostrar que cada saldo se explica con sus movimientos y que los permisos impiden consultar datos de otra organización.
+**Prueba institucional sugerida para la V14.** Trabajar con una fundación y dos fondos separados. Reproducir un cierre mensual con datos de prueba, registrar una recuperación parcial, corregir un pago y volver a colocar capital. El piloto tendría que demostrar que cada saldo se explica con sus movimientos y que los permisos impiden consultar datos de otra organización.
 
 ## Qué versión abrir
 
 | Entorno | Para qué sirve | Acceso y datos |
 | --- | --- | --- |
+| [V14 · Fondos](docs/visual/v14/README.md) | Probar operaciones, cartera, aprobaciones e informes | Servidor local SQLite con clave por perfil, o HTML autónomo de demostración con almacenamiento del navegador. |
 | [V13 · ui-next](ui-next/README.md) | Demostrar la experiencia del vecino y los paneles de gestión, inversión y alianzas | HTML autónomos con datos ficticios. Los perfiles son simulados y la sesión se guarda en el navegador. |
 | [Demo original](docs/product/guia-demo.md) | Recorrer la solicitud, la votación, el desembolso y los pagos del MVP | Servidor local en `/`. Las reglas se ejecutan en el navegador. |
 | [Piloto web](docs/technical/piloto-web.md) | Probar invitaciones, solicitudes ficticias y comentarios con una cohorte de hasta diez participantes | Ruta `/piloto` en el entorno configurado. Utiliza correo verificado, sesiones de servidor y PostgreSQL. |
@@ -121,9 +130,24 @@ Estas son prioridades propuestas para evolucionar desde la demostración hacia u
 
 ## Inicio rápido
 
+### V14 y servidor de fondos
+
+Desde la raíz con Node.js 24 ejecuta
+
+```sh
+cd ui-next
+npm ci
+npm run build:funds
+npm run fondos
+```
+
+Abre [el panel de fondos](http://127.0.0.1:8140/). La terminal muestra claves de prueba por organización y perfil que se renuevan en cada arranque. Para probar la doble aprobación, usa dos pestañas con Administración y Dirección de la misma entidad. La base SQLite se guarda en la carpeta local de ejecución. Quien controla la terminal puede representar todos los perfiles.
+
+Para una visita rápida abre `ui-next/dist/Fondos.html` tras compilar. En ese archivo los roles son simulados y los registros se guardan localmente sin sincronización con el servidor. Sigue el [ejercicio de cierre](docs/visual/v14/README.md) con los importes del ejemplo.
+
 ### V13 y portal de aliados
 
-Usa Node.js 24 y npm. Para trabajar con Node 22, utiliza 22.12 o posterior. Desde la raíz del repositorio ejecuta
+Usa Node.js 24 y npm para el conjunto completo, incluido el servidor de fondos. Desde la raíz del repositorio ejecuta
 
 ```sh
 cd ui-next
@@ -135,6 +159,7 @@ Abre **`ui-next/dist/Aliados.html`** en Chrome para la demostración institucion
 
 | Archivo dentro de `ui-next/dist/` | Punto de entrada |
 | --- | --- |
+| `Fondos.html` | Fondos rotativos V14 en modo autónomo |
 | `index.html` | Aplicación del vecino y del círculo |
 | `Operaciones.html` | Centro de administración |
 | `Inversionistas.html` | Comparación de deuda y participación |
@@ -210,6 +235,7 @@ En `Aliados.html` elige fundación, empresa, fondo de empleados, caja de compens
 | Demo original | HTML, CSS y JavaScript modular en [frontend/](frontend/). El servidor HTTP de Node.js usa [serve.mjs](serve.mjs) y [backend/server.mjs](backend/server.mjs). |
 | Reglas y simulación | [backend/domain/](backend/domain/) contiene reglas compartidas de crédito, pagos y comunidad. [proyeccion.mjs](ui-next/proyeccion.mjs), [mixta.mjs](ui-next/mixta.mjs) y [convenios.mjs](ui-next/convenios.mjs) calculan los flujos, coberturas y facturas. |
 | Estado y exportación | `sessionStorage` mantiene los escenarios locales por pestaña. Las API del navegador generan archivos CSV y la impresión permite guardar PDF. |
+| Gestión de fondos V14 | [Servidor Node.js](backend/fondos-server.mjs), SQLite local mediante `node:sqlite`, [reglas de fondos](backend/domain/fondos.mjs), React con JSX y Vite. [Exportación Excel](ui-next/fondos-xlsx.mjs) en Open XML con fflate. |
 | Servicios del piloto | [backend/pilot.mjs](backend/pilot.mjs) atiende `/api/pilot/`. Supabase Auth y SMTP gestionan códigos por correo. PostgreSQL, SQL y el cliente `pg` almacenan los datos del piloto. Node.js aporta las utilidades criptográficas de sesión. |
 | Pruebas y mantenimiento | `node:test`, `node:assert` y navegadores Chromium para la raíz. Playwright Core con Chrome para las vistas de `ui-next`, APCA mediante `apca-w3` para contrastes seleccionados y Prettier para formato. |
 | Integración y despliegue | Git, GitHub y [GitHub Actions](.github/workflows/ci.yml). El [Dockerfile](Dockerfile) usa Node 24 sobre Debian. [Render](render.yaml) configura el servicio de pruebas con revisión de salud en `/healthz`. Ambos apuntan a la demo original y el piloto. La V13 se distribuye por separado como HTML estático. |
@@ -226,6 +252,7 @@ Ejecuta cada comando en la carpeta indicada después de instalar sus dependencia
 | Raíz | `npm run test:e2e` | Recorridos de la demo original. Usa Chrome, Edge o Chromium. Define `BROWSER_PATH` si la instalación está fuera de las rutas habituales. |
 | Raíz | `npm run test:pilot` | Piloto con navegador y base PostgreSQL de pruebas mediante `PILOT_TEST_DATABASE_URL`. Consulta la [guía del piloto](docs/technical/piloto-web.md). |
 | `ui-next` | `npm test` | Compilación y pruebas de interfaz, escenarios financieros, exportaciones, navegación, transiciones y contraste. Requiere Chrome instalado. |
+| `ui-next` | `npm run test:funds` | Después de compilar, prueba permisos, concurrencia y persistencia con SQLite y el recorrido en Chrome. |
 | `ui-next` | `node aliados-check.mjs` | Después de compilar, comprueba el portal sin conexión, cinco anchos de pantalla y los archivos de informe. |
 
 El flujo actual de GitHub Actions ejecuta las tres suites de la raíz con Node 24 y PostgreSQL 16. La suite de `ui-next` se ejecuta por separado.

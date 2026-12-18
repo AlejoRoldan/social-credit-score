@@ -1,3 +1,7 @@
+# Entrevecinos V14 · Fondos rotativos
+
+Consulta la [guía de inicio, permisos y cierre de la V14](../docs/visual/v14/README.md). El módulo se compila por separado con `npm run build:funds` y también se incluye en `npm run build`. Para la suite completa utiliza Node.js 24 y Chrome.
+
 # Entrevecinos V13
 
 ## Portal de aliados
