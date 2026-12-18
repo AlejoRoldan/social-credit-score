@@ -1,4 +1,22 @@
-# Entrevecinos V12
+# Entrevecinos V13
+
+## Portal de aliados
+
+Desde ui-next ejecuta npm ci y npm run build. Abre dist/Aliados.html sin conexión o entra por Portal de aliados desde Operaciones. Para las pruebas ejecuta npm test con Chrome instalado. La demo conserva un programa en sessionStorage por pestaña y origen cuando el navegador lo permite. Restablecer demo recupera el ejemplo original. Los archivos locales abiertos por separado pueden tener sesiones distintas.
+
+1. Selecciona un perfil institucional. Cada perfil propone nombre, programa y población. Los demás parámetros se conservan para comparar.
+2. En Territorios filtra el mapa esquemático de seis sectores por municipio y población. Las solicitudes mensuales son ejemplos agregados que no describen la demanda real.
+3. Personaliza la identidad, la vigencia y el presupuesto. Elige entre primera pérdida y apoyo por desembolso. Impacto compara ambas alternativas con la misma demanda.
+4. En Planes selecciona una tarifa y ajusta la base o el precio por crédito. Los planes son propuestas de servicio. La demo no implementa contratación, API, cobros, permisos comerciales ni uso simultáneo de varios programas.
+5. En Informe selecciona un mes para consultar el saldo y el alcance acumulado. Imprime en PDF o descarga los flujos en CSV. Confianza muestra los movimientos y los supuestos.
+
+### Cálculos y límites
+
+convenios.mjs usa la proyección de la V12 con deuda, un cliente institucional, demanda constante, capital por crédito de $300.000 y el plazo de cinco semanas del ejemplo. El territorio y la población fijan solicitudes mensuales. Se simula un crédito por persona y no se verifica identidad. El desembolso representa volumen bruto, no capital adicional atribuible al aliado. Solo se muestran los meses del acuerdo. No se cubren pérdidas posteriores al vencimiento.
+
+La factura mensual incluye la base y una tarifa por cada crédito desembolsado en ese mes. El margen comercial descuenta activación y servicio directo, sin descontar el resto de gastos del operador. La reserva social y la licencia se contabilizan por separado. El costo del aliado incluye la ejecución del fondo más las facturas y excluye recursos sin aplicar. El CSV redondea cada valor a pesos. Todas las cifras son ilustrativas.
+
+## V12
 
 ## Financiación mixta
 
@@ -14,7 +32,7 @@ Ejecuta npm test para compilar y verificar los flujos, límites de cobertura, ve
 
 ## Centro de operaciones y aportes
 
-Desde ui-next ejecuta npm ci y npm run build. Los cuatro HTML de dist funcionan sin red. El centro se abre directamente en Operaciones.html y desde Actividad con Diana en index.html. Inversionistas.html abre el simulador sin navegación de administración. Son entradas de prueba al mismo paquete. No hay autenticación, autorización de usuarios, envío de datos ni recepción de fondos. Usa únicamente datos ficticios.
+Desde ui-next ejecuta npm ci y npm run build. Los cinco HTML de dist funcionan sin red. El centro se abre directamente en Operaciones.html y desde Actividad con Diana en index.html. Inversionistas.html abre el simulador sin navegación de administración. Son entradas de prueba al mismo paquete. No hay autenticación, autorización de usuarios, envío de datos ni recepción de fondos. Usa únicamente datos ficticios.
 
 ### Gestión de la cartera
 

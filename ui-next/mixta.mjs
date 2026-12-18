@@ -40,6 +40,8 @@ export function checkMix(m) {
 export function agreements(m) {
   if (!checkMix(m))
     throw new Error("Revisa los acuerdos y el límite de clientes.");
+  const usage = m.perLoan ?? 0;
+  if (!Number.isSafeInteger(usage) || usage < 0 || usage > 20000) throw new Error("Tarifa de uso inválida");
   let reserve = m.reserve,
     remaining = m.budget,
     prev = 0;
@@ -48,7 +50,7 @@ export function agreements(m) {
       month <= m.until
         ? Math.min(m.maximum, m.clients + Math.floor((month - 1) / m.interval))
         : 0;
-    const b2b = active * m.fee,
+    const b2b = active * m.fee + (active ? count * usage : 0),
       service = active * m.service,
       setup = Math.max(0, active - prev) * m.setup;
     prev = active;

@@ -1,3 +1,4 @@
+import { Aliados } from "./Aliados";
 import { CostCard, Destino, Laboratorio } from "./Costo";
 import { Plaza, PlazaEntry, LedgerHistory } from "./Plaza";
 import { canViewProject } from "../backend/domain/project-state.mjs";
@@ -1297,7 +1298,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
 }
 function Entry() {
   const [surface, change] = useState(document.documentElement.dataset.surface);
-  return surface === "invest" ? (
+  return surface === "partners" ? <Aliados exit={()=>change("ops")} /> : surface === "invest" ? (
     <Operaciones invest only mixed exit={() => {}} />
   ) : surface === "ops" || surface === "mix" ? (
     <Operaciones
