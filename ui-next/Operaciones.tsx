@@ -1,3 +1,4 @@
+import { Aliados } from "./Aliados";
 import { Mixta } from "./Alianzas";
 import { blend } from "./mixta.mjs";
 import { useState, useEffect, useMemo } from "react";
@@ -93,6 +94,7 @@ export function Operaciones({
   exit: () => void;
   only?: boolean;
 }) {
+  const [partner,showPartner]=useState(false);
   const [mix, updateMix] = useState(blend),
     [enabled, enable] = useState(mixed),
     [mode, switchMode] = useState<"debt" | "equity">("debt");
@@ -438,6 +440,7 @@ export function Operaciones({
       </div>
     );
   };
+  if(partner)return <Aliados exit={()=>showPartner(false)} />;
   const riskArea = total(late, (l) => (l.days > 30 ? l.principal : 0));
   return (
     <div className={"ops" + (only ? " op-only" : "")}>
@@ -484,6 +487,7 @@ export function Operaciones({
               </div>
             ))}
             <div className="op-bottom">
+              <button onClick={()=>{M(false);showPartner(true);window.scrollTo(0,0)}}><Landmark size={17}/>Portal de aliados</button>
               <button onClick={exit}>
                 <ArrowLeft size={17} />
                 App del vecino
