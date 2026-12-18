@@ -1,0 +1,313 @@
+.mix-navigation {
+  gap: 12px;
+}
+.mix-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48% 1fr;
+  align-items: center;
+  margin: 14px 0 16px;
+}
+.mix-flow > div {
+  display: grid;
+  gap: 7px;
+  z-index: 1;
+}
+.ops .mix-flow button {
+  display: grid;
+  justify-items: start;
+  justify-content: stretch;
+  gap: 2px;
+  color: white;
+  border-radius: 16px;
+  min-height: 64px;
+  background: linear-gradient(108deg, #ffffff21, #ffffff08);
+  border: 1px solid #ffffff38;
+  padding: 9px 15px;
+}
+.ops .mix-flow button:hover {
+  background: #ffffff2e;
+  transform: translateX(4px);
+}
+.mix-flow button span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.mix-flow button b {
+  letter-spacing: -0.02em;
+  font-size: 19px;
+}
+.mix-flow button i {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+}
+.mix-flow > svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 48%;
+  width: 49%;
+  overflow: visible;
+  top: 0;
+}
+.mix-sprout {
+  position: absolute;
+  right: 5%;
+  display: grid;
+  place-items: center;
+  color: #0d4735;
+  background: linear-gradient(140deg, #fef6c8, #f7ae62);
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 2px white,
+    0 0 0 12px #fff1,
+    0 0 0 23px #fff1,
+    0 0 0 34px #fff1;
+}
+.mix-equation {
+  padding-top: 15px;
+  border-top: 1px solid #ffffff40;
+  gap: 12px;
+}
+.mix-equation span {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: #d4eade;
+}
+.mix-equation b {
+  color: white;
+  font-size: 16px;
+  font-weight: 770;
+}
+.mix-equation span:last-child b {
+  color: #ffdb9a;
+}
+.mix-path {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ops .mix-path button:not(.op-btn) {
+  flex: 1;
+  justify-content: start;
+  text-align: left;
+  gap: 12px;
+  min-height: 77px;
+  border-bottom: 1px solid var(--line);
+}
+.mix-path button span {
+  flex: 1;
+  line-height: 1.55;
+}
+.mix-path button i {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #d5ecde;
+  color: #105043;
+}
+.mix-path button:nth-child(3) i {
+  background: #ffdfcc;
+  color: #963917;
+}
+.mix-path button:nth-child(4) i {
+  background: #ffedc5;
+  color: #89541b;
+}
+.ops .mix-path .op-btn {
+  margin-top: 9px;
+}
+.mix-field {
+  display: block;
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+.mix-field > span,
+.mix-links,
+.mix-toggle,
+.mix-links span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mix-field b {
+  color: #104a3e;
+}
+.mix-field input {
+  display: block;
+  margin: 3px 0 0;
+}
+.mix-big {
+  margin: 26px 0;
+}
+.mix-big strong {
+  display: block;
+  margin: 5px 0;
+  color: #ffdf9f;
+}
+.mix-layer {
+  margin-bottom: 21px;
+  background: #ed9465;
+  overflow: hidden;
+  border-radius: 25px;
+}
+.mix-layer i {
+  display: block;
+  height: 24px;
+  background: #99e0b9;
+  transition: width 0.25s;
+}
+.ops .op-green > .mix-equation + p {
+  color: #edfff2;
+  margin-top: 20px;
+}
+.mix-links {
+  font-weight: 760;
+}
+.ops .mix-links {
+  padding-block: 12px;
+}
+.mix-toggle {
+  justify-content: start;
+  background: #ffffff8c;
+  border: 1px solid #fff;
+  padding: 5px 15px;
+  border-radius: 21px;
+}
+.ops .mix-toggle > button[role="switch"] {
+  font-size: 14px;
+  gap: 9px;
+}
+.mix-toggle > button i {
+  width: 36px;
+  background: #76877e;
+  border-radius: 14px;
+  padding: 3px;
+}
+.mix-toggle > button i:after {
+  content: "";
+  display: block;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  background: white;
+}
+.mix-toggle > button[aria-checked="true"] i {
+  background: #146344;
+}
+.mix-toggle > button[aria-checked="true"] i:after {
+  margin-left: auto;
+}
+.mix-toggle > span {
+  font-size: 13px;
+  color: #446256;
+}
+.mix-toggle .op-link {
+  margin-left: auto;
+}
+.mix-red {
+  color: #9d371e;
+  font-weight: 750;
+}
+.mix-positive {
+  color: #136441;
+  font-weight: 750;
+}
+@keyframes mix-stream {
+  to {
+    stroke-dashoffset: -96;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mix-dash {
+    animation: mix-stream 4.5s linear;
+  }
+  .mix-sprout {
+    animation: op-enter 0.55s ease-out;
+  }
+}
+@media (max-width: 1180px) {
+  .mix-navigation .op-tabs button {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .mix-flow button b {
+    font-size: 16px;
+  }
+  .mix-equation b {
+    font-size: 14px;
+  }
+  .mix-sprout {
+    width: 52px;
+    height: 52px;
+    right: 3%;
+  }
+  .mix-flow button span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .mix-navigation .op-tabs {
+    width: 100%;
+  }
+  .mix-flow {
+    grid-template-columns: 55% 1fr;
+  }
+  .mix-flow > svg {
+    left: 55%;
+    width: 40%;
+  }
+  .mix-sprout {
+    width: 44px;
+    height: 44px;
+    right: 2%;
+    box-shadow:
+      0 0 0 7px #fff2,
+      0 0 0 15px #fff1;
+  }
+  .mix-sprout svg {
+    width: 24px;
+  }
+  .ops .mix-flow button {
+    padding: 7px 9px;
+  }
+  .mix-equation {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .mix-toggle {
+    gap: 4px;
+    padding-bottom: 10px;
+  }
+  .mix-equation span {
+    font-size: 12px;
+  }
+  .ops .mix-links {
+    gap: 6px;
+  }
+  .mix-flow button b {
+    font-size: 15px;
+  }
+  .mix-links span {
+    font-size: 14px;
+  }
+  .ops .mix-navigation {
+    gap: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mix-layer i {
+    transition: none;
+  }
+}

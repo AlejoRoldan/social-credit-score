@@ -1,3 +1,4 @@
+import { agreements } from "./mixta.mjs";
 import {
   catalog,
   quote,
@@ -102,7 +103,11 @@ export function annualCashYield(contribution, months) {
   }
   return Math.expm1(Math.log1p(high) * 12);
 }
-export function project(p, mode) {
+/** @param {typeof import('./mixta.mjs').blend} [mix] */
+export function project(p, mode, mix) {
+  const settle = mix ? agreements(mix) : null;
+  if (mix && p.subsidy !== 0)
+    throw new Error("No se permite duplicar el apoyo por crédito.");
   if (!valid(p) || !["equity", "debt"].includes(mode))
     throw new Error("Revisa las hipótesis");
   const debt = mode === "debt",
@@ -184,8 +189,14 @@ export function project(p, mode) {
           }),
         );
     }
-    const gross =
-      interest - bad + count * (p.subsidy - p.unit) - p.fixed - coupon;
+    // Los tres acuerdos se liquidan al cierre, después de las cobranzas de la semana.
+    const flows = settle?.(month, count, bad);
+    const trading = flows ? flows.b2b - flows.service - flows.setup : 0;
+    const aid = flows ? flows.covered + flows.support : 0;
+    cash += trading + aid;
+    const recurring =
+      interest - bad - count * p.unit - p.fixed - coupon + trading;
+    const gross = recurring + count * p.subsidy + aid;
     yearProfit += gross;
     if (month % 12 === 0) {
       provision = (Math.max(0, yearProfit) * p.provision) / 100;
@@ -244,6 +255,7 @@ export function project(p, mode) {
       cumulative,
       value,
       halted,
+      ...(flows ? { ...flows, recurring } : {}),
     });
   }
   const end = months[35];
