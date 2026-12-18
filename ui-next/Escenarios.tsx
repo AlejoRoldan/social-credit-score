@@ -1,3 +1,4 @@
+import { blend, mixHeadings, termsMix } from "./mixta.mjs";
 import { useState } from "react";
 import {
   Banknote,
@@ -86,7 +87,7 @@ function Field({
     </label>
   );
 }
-function download(a: Run, b: Run, p: Params) {
+export function download(a: Run, b: Run, p: Params, mix?: typeof blend) {
   const headings = [
     "Modalidad",
     "Mes",
@@ -116,6 +117,7 @@ function download(a: Run, b: Run, p: Params) {
     "Acumulado",
     "Valor patrimonial estimado",
     "Originación suspendida",
+    ...(mix ? mixHeadings : []),
   ];
   csv("Entrevecinos-36-meses", [
     headings,
@@ -133,6 +135,12 @@ function download(a: Run, b: Run, p: Params) {
       String(inputs[k][0]),
       String(p[k]).replace(".", ","),
     ]),
+    ...(mix
+      ? (Object.keys(mix) as (keyof typeof blend)[]).map((k) => [
+          String(termsMix[k][0]),
+          mix[k],
+        ])
+      : []),
   ]);
 }
 function Breakdown({ run }: { run: Run }) {
@@ -178,22 +186,34 @@ function Breakdown({ run }: { run: Run }) {
   );
 }
 export function Escenarios({
+  mix,
+  activate,
+  mode,
+  switchMode,
+  editMix,
   invest,
   p,
   set,
   scenario,
   choose,
 }: {
+  mix?: typeof blend;
+  activate: (v: boolean) => void;
+  mode: Mode;
+  switchMode: (v: Mode) => void;
+  editMix?(): void;
   invest: boolean;
   p: Params;
   set: (p: Params) => void;
   scenario: string;
   choose: (s: string) => void;
 }) {
-  const [mode, switchMode] = useState<Mode>("debt"),
-    [metric, chart] = useState<"cash" | "book" | "count" | "result">("book");
-  const a = project(p, "equity"),
-    b = project(p, "debt"),
+  const visible = mix ? list.filter((k) => k !== "ConAliado") : list;
+  const [metric, chart] = useState<"cash" | "book" | "count" | "result">(
+    "book",
+  );
+  const a = project(p, "equity", mix),
+    b = project(p, "debt", mix),
     run = mode === "debt" ? b : a;
   const debt = mode === "debt",
     r = run.end;
@@ -287,11 +307,37 @@ export function Escenarios({
             {invest ? "Tu aporte en Entrevecinos" : "Crecimiento a 36 meses"}
           </h1>
         </div>
-        <Export run={() => download(a, b, p)} />
+        <Export run={() => download(a, b, p, mix)} />
+      </div>
+      <div className="mix-toggle">
+        <button
+          role="switch"
+          aria-checked={!!mix}
+          onClick={() => activate(!mix)}
+        >
+          <i />
+          Financiación mixta
+        </button>
+        <span>
+          {mix
+            ? "Fondo de " +
+              money(mix.reserve) +
+              " · Apoyo hasta " +
+              money(mix.budget) +
+              " · Licencia de " +
+              money(mix.fee) +
+              " por mes"
+            : "Sin fondo restringido ni licencias B2B"}
+        </span>
+        {mix && editMix && (
+          <button className="op-link" onClick={editMix}>
+            Editar convenios
+          </button>
+        )}
       </div>
       <div className="op-between op-scenarios">
         <div className="op-tabs">
-          {list.map((k) => (
+          {visible.map((k) => (
             <button
               key={k}
               aria-pressed={scenario === names[k]}
@@ -308,7 +354,7 @@ export function Escenarios({
             choose("Base");
           }}
         >
-          Restablecer
+          Restablecer operación
         </button>
       </div>
       <p className="op-note">
@@ -355,7 +401,7 @@ export function Escenarios({
                 "unit",
                 "fixed",
                 "buffer",
-                "subsidy",
+                ...(mix ? [] : (["subsidy"] as Key[])),
                 "provision",
               ])}
             </div>
@@ -566,7 +612,16 @@ export function Escenarios({
             <Bars
               rows={[
                 ["Interés cobrado", r.interest],
-                ["Apoyo externo", r.subsidy],
+                ["Apoyo externo", r.subsidy + (r.support ?? 0)],
+                ...(mix
+                  ? ([
+                      ["Cobertura", r.covered ?? 0],
+                      [
+                        "Margen B2B",
+                        (r.b2b ?? 0) - (r.service ?? 0) - (r.setup ?? 0),
+                      ],
+                    ] as [string, number][])
+                  : []),
                 ["Pérdida de capital", -r.bad],
                 ["Operación y fijos", -r.operations - r.fixed],
                 ["Interés al aportante", -r.coupon],
@@ -601,8 +656,10 @@ export function Escenarios({
           <h2>¿Qué pasa si cambia la operación?</h2>
           <p className="op-note">
             Casos de referencia con tu aporte, tasa, valoración y reparto
-            actuales. El escenario con aliado supone $12.000 externos por
-            crédito.
+            actuales.{" "}
+            {mix
+              ? "Cada escenario usa los convenios activos."
+              : "El escenario con aliado supone $12.000 externos por crédito."}
           </p>
           <div className="op-scroll">
             <table>
@@ -617,10 +674,10 @@ export function Escenarios({
                 </tr>
               </thead>
               <tbody>
-                {list.map((k) => {
+                {visible.map((k) => {
                   const q = model(k),
-                    d = project(q, "debt"),
-                    e = project(q, "equity");
+                    d = project(q, "debt", mix),
+                    e = project(q, "equity", mix);
                   return (
                     <tr key={k}>
                       <td>{names[k]}</td>
@@ -640,6 +697,23 @@ export function Escenarios({
           <p className="op-note">
             ¹ Estimación contable sin venta. La TIR anualiza los pagos mensuales
             recibidos frente al aporte inicial y puede ser negativa.
+          </p>
+        </div>
+      )}
+      {mix && (
+        <div className="op-panel">
+          <h2>Convenios hipotéticos</h2>
+          <p>
+            Se cubre el {mix.coverage} % de las pérdidas de principal hasta
+            consumir {money(mix.reserve)} o llegar al mes {mix.limit}. El apoyo
+            de {money(mix.grant)} por crédito se limita a {money(mix.budget)} y{" "}
+            {mix.term} meses. No se suma el subsidio anterior.
+          </p>
+          <p>
+            Licencias hasta el mes {mix.until}. {mix.clients} clientes iniciales
+            y un alta cada {mix.interval} meses hasta {mix.maximum}. Cada
+            licencia de {money(mix.fee)} tiene costos de {money(mix.service)} al
+            mes y {money(mix.setup)} por alta. Se asume cobro completo.
           </p>
         </div>
       )}

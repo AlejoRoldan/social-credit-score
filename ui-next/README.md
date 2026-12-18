@@ -1,8 +1,20 @@
-# Entrevecinos V11
+# Entrevecinos V12
+
+## Financiación mixta
+
+Abre Mixta.html para editar los convenios, revisar el balance y probar la resistencia del plan. Inversionistas.html abre la comparación de deuda y participación con financiación mixta activada. Operaciones.html permite explorar la cartera original y activar los convenios en la proyección. El interruptor elimina el subsidio simple de la V11 para evitar duplicarlo. Exportar CSV incluye los supuestos y los 36 meses de cada modalidad. Los acuerdos y las cifras en COP son hipotéticos. No hay contratos firmados, garantías de retorno ni cobros adicionales al vecino en esta simulación.
+
+- **Primera pérdida.** Se reservan $30 millones durante 24 meses para cubrir el 100 % del principal perdido hasta agotar el saldo. Solo se incorpora a la caja lo efectivamente cubierto en el mes. El remanente queda fuera de la operación. La estructura se inspira en la [referencia de IFC sobre financiación mixta](https://www.ifc.org/content/dam/ifc/doc/2025/role-of-blended-finance-in-an-evolving-global-context.pdf#page=17). Los parámetros son propios del ejemplo.
+- **Convenio institucional.** Se reciben $4.000 por crédito desembolsado hasta consumir $24 millones o completar 12 meses, lo que suceda primero.
+- **Licencias B2B.** Se parte de tres clientes, con un alta cada tres meses hasta trece clientes. Cada licencia genera $1,8 millones mensuales y cuesta $480.000 mensuales más $1 millón por activación. Se asume recaudo en el mes y continuidad hasta el fin del contrato. No se modela mora comercial.
+
+El resultado a 36 meses incluye los apoyos recibidos y descuenta la provisión. El indicador del tercer año suma el resultado de los últimos doce meses antes de provisión y excluye coberturas y subsidios. Mantiene los ingresos comerciales y la cartera alcanzada. En Resistencia, cada alternativa recalcula toda la trayectoria desde el primer mes, incluida la capacidad de prestar con la caja disponible. El resultado operativo difiere del efectivo disponible y del retorno del aportante.
+
+Ejecuta npm test para compilar y verificar los flujos, límites de cobertura, vencimientos, exportación y navegación con Chrome instalado.
 
 ## Centro de operaciones y aportes
 
-Desde ui-next ejecuta npm ci y npm run build. Los tres HTML de dist funcionan sin red. El centro se abre directamente en Operaciones.html y desde Actividad con Diana en index.html. Inversionistas.html abre el simulador sin navegación de administración. Son entradas de prueba al mismo paquete. No hay autenticación, autorización de usuarios, envío de datos ni recepción de fondos. Usa únicamente datos ficticios.
+Desde ui-next ejecuta npm ci y npm run build. Los cuatro HTML de dist funcionan sin red. El centro se abre directamente en Operaciones.html y desde Actividad con Diana en index.html. Inversionistas.html abre el simulador sin navegación de administración. Son entradas de prueba al mismo paquete. No hay autenticación, autorización de usuarios, envío de datos ni recepción de fondos. Usa únicamente datos ficticios.
 
 ### Gestión de la cartera
 

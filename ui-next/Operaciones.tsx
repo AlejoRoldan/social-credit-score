@@ -1,3 +1,5 @@
+import { Mixta } from "./Alianzas";
+import { blend } from "./mixta.mjs";
 import { useState, useEffect, useMemo } from "react";
 import {
   LayoutDashboard,
@@ -52,10 +54,11 @@ const tabs = [
   ["Impacto social", HeartHandshake],
   ["Proyección", TrendingUp],
   ["Inversionistas", Landmark],
+  ["Financiación mixta", HandCoins],
 ] as const;
 const groups = ["Al día", "1 a 7 días", "8 a 30 días", "Más de 30 días"];
 const colors = ["#177458", "#f3b353", "#dd703d", "#9f3326"];
-const key = "ev11-gestion";
+const key = "ev12-gestion";
 type Changes = Record<string, { paid: number; flag: boolean }>;
 type Loan = ReturnType<typeof view>;
 function read(): Changes {
@@ -81,14 +84,30 @@ function header(id: number) {
 }
 export function Operaciones({
   invest = false,
+  mixed = false,
   exit,
   only = false,
 }: {
   invest?: boolean;
+  mixed?: boolean;
   exit: () => void;
   only?: boolean;
 }) {
-  const [tab, T] = useState(invest ? 7 : 0),
+  const [mix, updateMix] = useState(blend),
+    [enabled, enable] = useState(mixed),
+    [mode, switchMode] = useState<"debt" | "equity">("debt");
+  function activate(on: boolean) {
+    enable(on);
+    set((o) => ({ ...o, subsidy: 0 }));
+    choose("Personalizado");
+  }
+  function reset() {
+    set(initial);
+    choose("Base");
+    updateMix(blend);
+    switchMode("debt");
+  }
+  const [tab, T] = useState(invest ? 7 : mixed ? 8 : 0),
     [menu, M] = useState(false),
     [p, set] = useState(initial),
     [scenario, choose] = useState("Base");
@@ -151,6 +170,7 @@ export function Operaciones({
   );
   const index = Math.min(page, Math.max(0, Math.ceil(rows.length / 8) - 1));
   function go(n: number, filter = "Activos") {
+    if (n === 8 && !enabled) activate(true);
     if (n !== 1) F("Todos");
     T(n);
     G(filter);
@@ -804,8 +824,24 @@ export function Operaciones({
               </>
             )}
           </>
+        ) : tab === 8 ? (
+          <Mixta
+            mix={mix}
+            update={updateMix}
+            mode={mode}
+            switchMode={switchMode}
+            p={p}
+            set={set}
+            go={go}
+            reset={reset}
+          />
         ) : (
           <Escenarios
+            mix={enabled ? mix : undefined}
+            activate={activate}
+            mode={mode}
+            switchMode={switchMode}
+            editMix={only ? undefined : () => go(8)}
             invest={tab === 7}
             p={p}
             set={set}
@@ -814,7 +850,7 @@ export function Operaciones({
           />
         )}
         <small className="op-end">
-          Entrevecinos · V11 · Simulación en COP con datos ficticios
+          Entrevecinos · V12 · Simulación en COP con datos ficticios
         </small>
       </div>
       {chosen && (

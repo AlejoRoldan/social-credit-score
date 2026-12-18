@@ -29,7 +29,7 @@ try {
     await p.waitForTimeout(350);
     await p.screenshot({ path: "dist/" + name + ".png" });
   };
-  const key = "entrevecinos-humanista-11";
+  const key = "entrevecinos-humanista-12";
   await click("Explorar las demos");
   await shot("guia");
   await p.getByText("Pedir ayuda en privado").first().click();

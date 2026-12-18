@@ -47,7 +47,7 @@ import { Bienestar, paymentMemory } from "./Bienestar";
 import { Sprout } from "lucide-react";
 
 const money = (n: number) => "$" + n.toLocaleString("es-CO");
-const key = "entrevecinos-humanista-11";
+const key = "entrevecinos-humanista-12";
 const neighbors = D.supporters as readonly { id: string; name: string }[];
 const members = [D.applicant, ...neighbors];
 const css = getComputedStyle(document.documentElement);
@@ -1298,9 +1298,10 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
 function Entry() {
   const [surface, change] = useState(document.documentElement.dataset.surface);
   return surface === "invest" ? (
-    <Operaciones invest only exit={() => {}} />
-  ) : surface === "ops" ? (
+    <Operaciones invest only mixed exit={() => {}} />
+  ) : surface === "ops" || surface === "mix" ? (
     <Operaciones
+      mixed={surface === "mix"}
       exit={() => {
         window.scrollTo(0, 0);
         change("app");

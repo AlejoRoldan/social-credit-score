@@ -135,6 +135,7 @@ try {
   await click("Inversionistas");
   await p.getByText(/Adverso ·/).waitFor();
   await load("Inversionistas");
+  await p.getByRole("switch").click();
   assert(!(await p.locator(".op-nav").count()));
   await shot("aporte");
   const download = p.waitForEvent("download");
