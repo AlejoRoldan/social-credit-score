@@ -12,7 +12,8 @@ import {
   payNextInstallment,
 } from "../backend/domain/loan-account-state.mjs";
 import { registerDisbursement } from "../backend/domain/finance-state.mjs";
-import { Sparkles } from "lucide-react";
+import { Operaciones } from "./Operaciones";
+import { Sparkles, LayoutDashboard } from "lucide-react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
@@ -46,7 +47,7 @@ import { Bienestar, paymentMemory } from "./Bienestar";
 import { Sprout } from "lucide-react";
 
 const money = (n: number) => "$" + n.toLocaleString("es-CO");
-const key = "entrevecinos-humanista-10";
+const key = "entrevecinos-humanista-11";
 const neighbors = D.supporters as readonly { id: string; name: string }[];
 const members = [D.applicant, ...neighbors];
 const css = getComputedStyle(document.documentElement);
@@ -67,6 +68,7 @@ function start() {
   return D.createDemoState();
 }
 function App({ sample, exit }: { sample?: string; exit?: () => void }) {
+  const [ops, openOps] = useState(false);
   const [group, updateGroup] = useState(readGroup);
   const [ticket, selectTicket] = useState(1);
   const [manual, reviewZone] = useState(false);
@@ -329,6 +331,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
     selectTicket(n);
     go("receipt");
   }
+  if (ops) return <Operaciones exit={() => openOps(false)} />;
   if (page === "community" || page.startsWith("invitation-"))
     return (
       <Circulo
@@ -626,11 +629,24 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
             <p className="sub">Novedades de tu círculo de confianza.</p>
             <section className="glass-list">{events}</section>
             {owner && !sample && (
-              <button className="option" onClick={() => go("lab")}>
-                <Coins />
-                Simular costos del operador
-                <ChevronRight />
-              </button>
+              <>
+                <button
+                  className="option"
+                  onClick={() => {
+                    window.scrollTo(0, 0);
+                    openOps(true);
+                  }}
+                >
+                  <LayoutDashboard />
+                  Centro de operaciones
+                  <ChevronRight />
+                </button>
+                <button className="option" onClick={() => go("lab")}>
+                  <Coins />
+                  Simular costos del operador
+                  <ChevronRight />
+                </button>
+              </>
             )}
             {account && (
               <button className="option" onClick={() => go("loan")}>
@@ -1279,9 +1295,24 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
     </div>
   );
 }
+function Entry() {
+  const [surface, change] = useState(document.documentElement.dataset.surface);
+  return surface === "invest" ? (
+    <Operaciones invest only exit={() => {}} />
+  ) : surface === "ops" ? (
+    <Operaciones
+      exit={() => {
+        window.scrollTo(0, 0);
+        change("app");
+      }}
+    />
+  ) : (
+    <App />
+  );
+}
 createRoot(document.getElementById("root")!).render(
   <MotionConfig reducedMotion="user" transition={spring}>
-    <App />
+    <Entry />
   </MotionConfig>,
 );
 import "./motion.css";
