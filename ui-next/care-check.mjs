@@ -1,4 +1,7 @@
 import { chromium } from "playwright-core";
+import { testInstant } from "../backend/fixtures/catalog-clock.mjs";
+import { mock } from "node:test";
+mock.method(Date, "now", () => testInstant);
 import assert from "node:assert/strict";
 import * as D from "../backend/domain/v10-state.mjs";
 import { registerDisbursement } from "../backend/domain/finance-state.mjs";
@@ -8,6 +11,7 @@ try {
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
   });
+  await p.clock.setFixedTime(testInstant);
   p.setDefaultTimeout(2600);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));

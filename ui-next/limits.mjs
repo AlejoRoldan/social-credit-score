@@ -1,9 +1,13 @@
 import { chromium } from "playwright-core";
+import { testInstant } from "../backend/fixtures/catalog-clock.mjs";
+import { mock } from "node:test";
+mock.method(Date, "now", () => testInstant);
 import assert from "node:assert/strict";
 import * as D from "../backend/domain/v10-state.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await p.clock.setFixedTime(testInstant);
   p.setDefaultTimeout(3200);
   await p.goto(new URL("./dist/index.html", import.meta.url).href);
   await p.getByRole("button", { name: "Saltar intro" }).click();

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
+import { useCatalogDate } from '../fixtures/catalog-clock.mjs';
+beforeEach(useCatalogDate);
 import {
   createDemoState, getInbox, getInstallmentReminder, recordInstallmentIntention, recordVote,
   respondToInvitation, submitApplication, submitRevision, supporters,
@@ -31,7 +33,7 @@ test('el recordatorio requiere un desembolso y usa la cuota de la versión regis
   assert.equal(registerDisbursement(state).status, 'recorded');
   const reminder = getInstallmentReminder(state, 'diana');
   assert.deepEqual(reminder, {
-    requestId: state.requestId, dueDate: '2026-11-23', amountCop: 41_250, intention: null,
+    requestId: state.requestId, dueDate: '2026-12-24', amountCop: 38_200, intention: null,
   });
   assert.deepEqual(getInstallmentReminder(JSON.parse(JSON.stringify(state)), 'diana'), reminder);
 });

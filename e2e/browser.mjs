@@ -58,7 +58,7 @@ export async function launchBrowser() {
 
   return {
     close,
-    async page(t, width = 390) {
+    async page(t, width = 390, now) {
       const root = 'http://' + host;
       const target = await (await fetch(root + '/json/new?about:blank', { method: 'PUT' })).json();
       const socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -92,6 +92,9 @@ export async function launchBrowser() {
       });
       await send('Runtime.enable');
       await send('Page.enable');
+      if (now !== undefined) await send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `Date.now = () => ${JSON.stringify(now)};`,
+      });
       await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
 
       async function evaluate(expression) {

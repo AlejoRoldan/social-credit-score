@@ -5,7 +5,7 @@ import { chromium } from "playwright-core";
 const rows = scenarios(0.24);
 assert.equal(rows.length, 9);
 for (const r of rows) {
-  assert(r.oldEA > 2 && r.ea <= 0.24 && r.ea > 0.239);
+  assert(r.ea <= 0.24 && r.ea > 0.239);
 }
 assert(effectiveAnnual(299000, Array(5).fill(60746)) > 0.24);
 const x = economy(base);

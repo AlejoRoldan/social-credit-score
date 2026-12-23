@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
+import { useCatalogDate } from '../fixtures/catalog-clock.mjs';
+beforeEach(useCatalogDate);
 import {
   amounts, applicant, checkCost, contributionLimit, countConfirmed, createDemoState, getInbox,
   getApplicationStatus, getDisbursementAuthorization, getSupportStatus, inviteSupporter, loanDetails, migrateLegacyRequest, pauseForMeeting,
@@ -80,7 +82,7 @@ test('el reintento conserva la ficha y un aviso por perfil, incluso tras restaur
 test('las cuotas de todos los montos y plazos ofrecidos son enteras y suman el total', () => {
   for (const amount of amounts) {
     for (const weeks of terms) {
-      const { installment, total } = loanDetails({ amount, weeks, reason: reasons[0] });
+      const { installment, total } = loanDetails({ amount, weeks, reason: reasons[0], zone: 'urbana' });
       const option = `${amount} COP en ${weeks} semanas`;
       assert.ok(Number.isInteger(installment), option);
       assert.equal(installment * weeks, total, option);
@@ -90,16 +92,13 @@ test('las cuotas de todos los montos y plazos ofrecidos son enteras y suman el t
 
 test('la revisión y la ficha usan las condiciones corregidas de la solicitud ficticia', () => {
   const state = createDemoState();
-  const correction = { amount: 400_000, reason: reasons[1], weeks: 8 };
+  const correction = { amount: 400_000, reason: reasons[1], zone: 'urbana', weeks: 8 };
   assert.equal(updateDraft(state, correction), true);
   assert.equal(updateDraft(state, { ...correction, amount: 1 }), false);
-  assert.deepEqual(loanDetails(state.draft), {
-    ...correction,
-    frequency: 'Cada semana',
-    installment: 55_000,
-    interest: 40_000,
-    total: 440_000,
-  });
+  const plan = loanDetails(state.draft);
+  assert.equal(plan.installment, 51_467);
+  assert.equal(plan.total, 411_736);
+  assert.equal(plan.interest, 11_736);
 
   assert.equal(respondToInvitation(state, 'luz', 'confirmed'), true);
   assert.equal(submitApplication(state), true);
@@ -208,7 +207,7 @@ test('el padrón de cada versión controla el acceso, los votos y las acciones d
 
 test('una nueva versión congela los cambios y conserva el historial solo para su padrón', () => {
   const state = sentToSix();
-  const details = { amount: 400_000, reason: reasons[1], weeks: 8 };
+  const details = { amount: 400_000, reason: reasons[1], zone: 'urbana', weeks: 8 };
   const reducedElectorate = electorate.slice(0, -1);
   assert.ok(recordVote(state, 'mateo', 1, 1, 'reject'));
   assert.equal(submitRevision(state, 'ana', 1, details, electorate), false);
@@ -251,7 +250,7 @@ test('una nueva versión congela los cambios y conserva el historial solo para s
 test('cada cambio individual de condiciones o electores crea otra versión', () => {
   for (const [details, recipients] of [
     [{ amount: 400_000 }, electorate],
-    [{ reason: reasons[1] }, electorate],
+    [{ reason: reasons[1], zone: 'urbana' }, electorate],
     [{ weeks: 8 }, electorate],
     [{}, electorate.slice(1)],
   ]) {
@@ -261,7 +260,7 @@ test('cada cambio individual de condiciones o electores crea otra versión', () 
   }
 });
 
-test('una sesión HU 1.1 conserva su ficha y destinatarios como versión 1 sin votos', () => {
+test('una ficha antigua con costos inconsistentes conserva su historial sin permitir votos', () => {
   const state = sentToSix();
   const { recipients } = state.sent;
   const application = { ...state.sent.application, installment: 65_000, interest: 25_000, total: 325_000 };
@@ -271,7 +270,7 @@ test('una sesión HU 1.1 conserva su ficha y destinatarios como versión 1 sin v
   assert.deepEqual(getApplicationStatus(restored, applicant.id).round, {
     number: 1, status: 'review', electorateSize: 6, approvals: 0, rejections: 0,
   });
-  assert.equal(getApplicationStatus(restored, applicant.id).cost.weeklyRate, 25_000 / (300_000 * 5));
+  assert.equal(getApplicationStatus(restored, applicant.id).cost.withinLimit, false);
   assert.equal(getDisbursementAuthorization(restored), null);
   for (const voter of electorate) {
     const [notice] = getInbox(restored, voter);
@@ -280,14 +279,8 @@ test('una sesión HU 1.1 conserva su ficha y destinatarios como versión 1 sin v
     assert.equal(notice.limit, recipients[voter]);
   }
   assert.deepEqual(getInbox(restored, 'rosa'), []);
-  assert.ok(recordVote(restored, 'ana', 1, 1, 'approve'));
-  assert.equal(getApplicationStatus(restored, applicant.id).round.approvals, 1);
-  for (const voter of electorate.slice(1)) assert.ok(recordVote(restored, voter, 1, 1, 'approve'));
-  const authorization = getDisbursementAuthorization(restored);
-  assert.ok(authorization?.id);
-  const reopened = JSON.parse(JSON.stringify(restored));
-  assert.deepEqual(getDisbursementAuthorization(reopened), authorization);
-  assert.deepEqual(getInbox(reopened, 'ana')[0].application, application);
+  assert.equal(recordVote(restored, 'ana', 1, 1, 'approve'), false);
+  assert.equal(getDisbursementAuthorization(restored), null);
 });
 
 test('cada solicitud restaurada recibe un identificador propio una sola vez', () => {
@@ -312,35 +305,26 @@ test('cada solicitud restaurada recibe un identificador propio una sola vez', ()
   assert.deepEqual(getDisbursementAuthorization(recopied), getDisbursementAuthorization(first));
 });
 
-test('un peso de interés por encima del límite impide autorizar una ficha guardada', () => {
+test('un peso de interés adicional impide votar o autorizar una ficha guardada', () => {
   const state = sentToSix();
-  delete state.requestId;
-  state.sent.application.interest = 30_001;
-  assert.ok(migrateLegacyRequest(state));
-  for (const voter of electorate) assert.ok(recordVote(state, voter, 1, 1, 'approve'));
-
-  const { cost } = getApplicationStatus(state, applicant.id);
-  assert.ok(cost.weeklyRate > cost.limit);
-  assert.ok((cost.weeklyRate - cost.limit) * 100 < 0.01);
+  state.sent.application.interest += 1;
+  for (const voter of electorate) assert.equal(recordVote(state, voter, 1, 1, 'approve'), false);
+  assert.equal(getApplicationStatus(state, applicant.id).cost.withinLimit, false);
   assert.equal(getDisbursementAuthorization(state), null);
 });
 
-test('la unanimidad habilita el desembolso solo si la tasa semanal cumple el límite ficticio', () => {
+test('cada plazo requiere unanimidad y una cotización V10 válida', () => {
   assert.equal(getDisbursementAuthorization(createDemoState()), null);
-  for (const [weeks, weeklyRate, withinLimit] of [[8, 0.0125, true], [5, 0.02, true], [4, 0.025, false]]) {
+  for (const weeks of terms) {
     const state = sentToSix(weeks);
     for (const voter of electorate) assert.ok(recordVote(state, voter, 1, 1, 'approve'));
 
     const status = getApplicationStatus(state, applicant.id);
     assert.equal(status.round.status, 'approved');
-    assert.deepEqual(status.cost, { weeklyRate, limit: 0.02, withinLimit });
+    assert.equal(status.cost.withinLimit, true);
 
     const authorization = getDisbursementAuthorization(state);
     assert.deepEqual(status.authorization, authorization);
-    if (!withinLimit) {
-      assert.equal(authorization, null);
-      continue;
-    }
 
     assert.ok(authorization.id);
     assert.equal(authorization.version, 1);
@@ -364,7 +348,7 @@ test('una revisión retira la autorización anterior y requiere su propia ronda 
   assert.equal(historical.isCurrent, false);
   assert.equal(historical.rounds[0].status, 'approved');
   assert.deepEqual(historical.application, { applicant, ...loanDetails(state.draft) });
-  assert.equal(checkCost(historical.application).weeklyRate, 0.0125);
+  assert.equal(checkCost(historical.application).withinLimit, true);
 
   for (const voter of currentElectorate) assert.ok(recordVote(state, voter, 2, 1, 'approve'));
   const authorization = getDisbursementAuthorization(state);
@@ -375,6 +359,6 @@ test('una revisión retira la autorización anterior y requiere su propia ronda 
 
   assert.ok(submitRevision(state, applicant.id, 2, { ...state.draft, weeks: 4 }, currentElectorate));
   for (const voter of currentElectorate) assert.ok(recordVote(state, voter, 3, 1, 'approve'));
-  assert.equal(getApplicationStatus(state, applicant.id).cost.withinLimit, false);
-  assert.equal(getDisbursementAuthorization(state), null);
+  assert.equal(getApplicationStatus(state, applicant.id).cost.withinLimit, true);
+  assert.equal(getDisbursementAuthorization(state).version, 3);
 });

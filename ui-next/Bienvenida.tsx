@@ -1,3 +1,4 @@
+import { assess, colombiaDay, unavailable } from "../backend/domain/credit-engine-state.mjs";
 import { useState, useEffect } from "react";
 import {
   ArrowRight,
@@ -23,12 +24,12 @@ export function Bienvenida({
 }) {
   const [step, set] = useState(0);
   const [amount, choose] = useState(300000);
-  const plan = D.loanDetails({
+  const plan = assess({
     amount,
     weeks: 5,
     reason: D.reasons[3],
     zone: "personal",
-  });
+  }, colombiaDay()).plan;
   const titles = [
     "Cómo funciona",
     "Ver un ejemplo",
@@ -111,7 +112,8 @@ export function Bienvenida({
             </div>
           </>
         )}
-        {step === 2 && (
+        {step === 2 && !plan && <p role="alert">{unavailable}</p>}
+        {step === 2 && plan && (
           <>
             <h1 tabIndex={-1}>
               Las cuentas, <em>desde el inicio.</em>
@@ -156,8 +158,7 @@ export function Bienvenida({
               </div>
             </div>
             <p className="intro-small">
-              Consumo · Hasta 24 % EA · Sin cargos adicionales. Simulación del
-              17 de diciembre de 2026.
+              Consumo · {(plan.ea * 100).toLocaleString("es-CO")} % EA · Sin cargos adicionales. Simulación del {plan.day}.
             </p>
           </>
         )}

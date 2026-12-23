@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
+import { useCatalogDate } from '../fixtures/catalog-clock.mjs';
+beforeEach(useCatalogDate);
 import {
   applicant, createDemoState, getDisbursementAuthorization, inviteSupporter, recordVote,
   respondToInvitation, submitApplication, submitRevision, updateDraft,
@@ -81,6 +83,7 @@ test('sin autorización, por costo o con autorización obsoleta no hay mutacione
 
   const expensive = sentRequest(4);
   approve(expensive);
+  expensive.sent.application.interest += 1;
   const beforeExpensive = structuredClone(expensive);
   assert.equal(registerDisbursement(expensive).status, 'cost-limit');
   assert.deepEqual(expensive, beforeExpensive);

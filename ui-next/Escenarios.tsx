@@ -23,6 +23,8 @@ import {
   Bars,
 } from "./Graficas";
 import { Barrio } from "./Barrio";
+import { Viabilidad } from "./ViabilidadPrestamo";
+import { EquilibrioInstitucional } from "./EquilibrioInstitucional";
 type Params = typeof initial;
 type Key = keyof Params;
 type Mode = "equity" | "debt";
@@ -551,6 +553,8 @@ export function Escenarios({
           </span>
         </div>
       )}
+      {invest && debt && <Viabilidad run={b} p={p} mix={mix} />}
+      {invest && <EquilibrioInstitucional />}
       {invest && (
         <div className="op-panel">
           <h2>Dos formas de aportar</h2>

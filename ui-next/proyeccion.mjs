@@ -3,7 +3,6 @@ import {
   catalog,
   quote,
   purposes,
-  demoDate,
 } from "../backend/domain/credit-engine-state.mjs";
 
 // Hipótesis para un negocio nuevo, separadas del corte de cartera ficticio.
@@ -84,7 +83,7 @@ export function samplePlan(amount, weeks, urban) {
       reason: purposes[urban ? 0 : 3],
       zone: urban ? "urbana" : "personal",
     },
-    demoDate,
+    catalog.from, // Escenario del catálogo, independiente de las solicitudes nuevas.
   );
 }
 // Un egreso al mes 0 y cobros no negativos. El saldo impago no es un flujo.
@@ -108,10 +107,13 @@ export function project(p, mode, mix) {
   const settle = mix ? agreements(mix) : null;
   if (mix && p.subsidy !== 0)
     throw new Error("No se permite duplicar el apoyo por crédito.");
-  if (!valid(p) || !["equity", "debt"].includes(mode))
+  if (!valid(p) || !["equity", "debt", "internal"].includes(mode))
     throw new Error("Revisa las hipótesis");
+  // Comparación sin aportante externo, con la misma caja propia y convenios.
   const debt = mode === "debt",
-    ownership = debt ? 0 : p.contribution / (p.valuation + p.contribution);
+    contribution = mode === "internal" ? 0 : p.contribution,
+    ownership =
+      mode === "equity" ? contribution / (p.valuation + contribution) : 0;
   const plans = [
     samplePlan(p.principal, p.weeks, false),
     samplePlan(p.principal, p.weeks, true),
@@ -122,7 +124,7 @@ export function project(p, mode, mix) {
   const ratio = p.loss / 100,
     months = [],
     queue = [];
-  let cash = p.equity + p.contribution,
+  let cash = p.equity + contribution,
     book = 0,
     week = 0,
     retained = 0,
@@ -213,7 +215,7 @@ export function project(p, mode, mix) {
       principalBack = Math.min(p.contribution, Math.max(0, cash));
       cash -= principalBack;
     }
-    if (!debt && month % 12 === 0) {
+    if (mode === "equity" && month % 12 === 0) {
       dividend = Math.min(
         (Math.max(0, retained) * p.payout) / 100,
         Math.max(0, cash - (book * p.buffer) / 100 - p.fixed),
@@ -268,8 +270,8 @@ export function project(p, mode, mix) {
     total,
     irr: debt ? annualCashYield(p.contribution, months) : null,
     unpaid: end.arrears + end.outstanding,
-    net: end.cumulative - p.contribution,
-    change: end.value + end.cumulative - p.contribution,
+    net: end.cumulative - contribution,
+    change: end.value + end.cumulative - contribution,
     firstGap: months.find((r) => r.halted)?.month,
     rate: catalog.id,
   };

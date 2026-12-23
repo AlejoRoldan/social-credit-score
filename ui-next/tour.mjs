@@ -1,8 +1,10 @@
 import { chromium } from "playwright-core";
+import { testInstant } from "../backend/fixtures/catalog-clock.mjs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await p.clock.setFixedTime(testInstant);
   p.setDefaultTimeout(3500);
   p.on("pageerror", (e) => console.log("error", e.message));
   p.on("console", (m) => {

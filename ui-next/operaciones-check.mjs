@@ -135,8 +135,36 @@ try {
   await click("Inversionistas");
   await p.getByText(/Adverso ·/).waitFor();
   await load("Inversionistas");
+  const panel = p.getByRole("region", { name: "Viabilidad del préstamo" });
+  await panel.getByText("Comparar alternativas a 36 meses").click();
+  const current = panel.getByRole("row", { name: /Tu simulación/ });
+  assert.match(await current.innerText(), /45\.442\.905/);
   await p.getByRole("switch").click();
+  assert.match(await current.innerText(), /12\.187\.296/);
+  assert.match(await current.innerText(), /−\$284\.043\.137/);
+  assert.match(await panel.innerText(), /17\.061 créditos frente a 19\.823/);
+  assert.match(await current.innerText(), /−\$312\.187\.296/);
+  assert.match(await panel.innerText(), /−\$3\.991 por crédito/);
+  assert.match(
+    await panel.getByRole("row", { name: /6 iniciales/ }).innerText(),
+    /25\.557\.656/,
+  );
   assert(!(await p.locator(".op-nav").count()));
+  await p.getByText("¿Cuánto deben aportar las instituciones?").click();
+  const pricing = p.getByRole("region", { name: "Equilibrio institucional" });
+  assert.match(await pricing.innerText(), /77\.444\.159/);
+  await pricing.getByLabel("Factura institucional").selectOption("0");
+  assert.match(await pricing.innerText(), /56\.159\.459/);
+  await pricing.getByLabel("Factura institucional").selectOption("1");
+  await pricing.getByLabel("Condiciones").selectOption("1");
+  await pricing.getByLabel("Instituciones iniciales").selectOption("5");
+  assert.match(await pricing.innerText(), /30\.545\.545/);
+  assert.match(await pricing.innerText(), /1\.502\.968/);
+  await pricing.getByLabel("Contratación").selectOption("0");
+  assert.match(await pricing.innerText(), /−\$107\.623\.788/);
+  await pricing.getByLabel("Plan del aliado").selectOption("0");
+  assert.match(await pricing.innerText(), /Se supera el límite/);
+  assert.match(await current.innerText(), /12\.187\.296/);
   await shot("aporte");
   const download = p.waitForEvent("download");
   await click("Exportar CSV");
@@ -155,6 +183,7 @@ try {
     }
   }
   await click("Participación");
+  assert.equal(await panel.count(), 0);
   await click("Con aliado");
   await shot("socio");
   await p.locator(".op-field input").first().fill("25000000");

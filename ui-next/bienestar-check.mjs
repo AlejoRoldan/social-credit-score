@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { testInstant } from "../backend/fixtures/catalog-clock.mjs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -6,6 +7,7 @@ try {
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
   });
+  await p.clock.setFixedTime(testInstant);
   p.setDefaultTimeout(3200);
   const errors = [];
   p.on("pageerror", (e) => {

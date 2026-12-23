@@ -1,3 +1,4 @@
+import { assess, colombiaDay, unavailable } from "../backend/domain/credit-engine-state.mjs";
 import { useState } from "react";
 import { Plus, Check, Eye, EyeOff, Pencil, ChevronRight } from "lucide-react";
 import { loanDetails, terms, checkCost } from "../backend/domain/v10-state.mjs";
@@ -267,15 +268,15 @@ export function Panorama({
   hide: (v: boolean) => void;
 }) {
   const account = getLoanAccount(state, "diana"),
-    d = loanDetails(
-      (state.sent as { application: typeof state.draft } | null)?.application ??
-        state.draft,
-    );
+    today = colombiaDay(),
+    d = (state.sent as { application: ReturnType<typeof loanDetails> } | null)?.application ??
+      assess(state.draft, today).plan;
   const rows = account?.installments,
     paid = account?.paidCount ?? 0;
   const [index, focus] = useState(paid),
-    [term, compare] = useState(d.weeks === 5 ? 8 : 5);
-  const cmp = loanDetails({ ...d, weeks: term });
+    [term, compare] = useState(d?.weeks === 5 ? 8 : 5);
+  if (!d) return <p role="alert">{unavailable}</p>;
+  const cmp = assess({ ...d, weeks: term }, today).plan;
   const m = (v: number) => (hidden ? "••••••" : cop(v));
   const points = Array.from({ length: d.weeks + 1 }, (_, i) => [
     10 + (i * 280) / d.weeks,
@@ -299,7 +300,7 @@ export function Panorama({
       </div>
       <p className="sub">
         {d.segment === "consumo" ? "Consumo" : "Popular productivo urbano"} ·
-        Sin cargos adicionales · Simulación del 17 dic 2026.
+        Sin cargos adicionales · Simulación del {d.day}.
       </p>
       <div className="ev-plan">
         <small>
@@ -395,43 +396,47 @@ export function Panorama({
           </button>
         ))}
       </div>
-      <h2>Comparar plazos</h2>
-      <p className="sub">
-        Compara el costo total y las cuotas sin cambiar tu solicitud.
-      </p>
-      <div className="ev-chips">
-        {terms
-          .filter((t) => t !== d.weeks)
-          .map((t) => (
-            <button
-              key={t}
-              aria-pressed={term === t}
-              onClick={() => compare(t)}
-            >
-              {t} semanas
-            </button>
-          ))}
-      </div>
-      <div className="ev-glass ev-info">
-        {(!checkCost(d).withinLimit || !checkCost(cmp).withinLimit) && (
-          <p role="status">Plan por revisar.</p>
-        )}
-        {[d, cmp].map((opt) => (
-          <div key={opt.weeks}>
-            <div className="between">
-              {opt.weeks} semanas <b>{m(opt.installment)} por semana</b>
-            </div>
-            <p className="sub">
-              Interés total {m(opt.interest)} · Total {m(opt.total)}
-            </p>
-            {!hidden && (
-              <div className="ev-track">
-                <i style={{ width: 400 / opt.weeks + "%" }} />
-              </div>
-            )}
+      {cmp ? (
+        <>
+          <h2>Comparar plazos</h2>
+          <p className="sub">
+            Compara el costo total y las cuotas sin cambiar tu solicitud.
+          </p>
+          <div className="ev-chips">
+            {terms
+              .filter((t) => t !== d.weeks)
+              .map((t) => (
+                <button
+                  key={t}
+                  aria-pressed={term === t}
+                  onClick={() => compare(t)}
+                >
+                  {t} semanas
+                </button>
+              ))}
           </div>
-        ))}
-      </div>
+          <div className="ev-glass ev-info">
+            {(!checkCost(d).withinLimit || !checkCost(cmp).withinLimit) && (
+              <p role="status">Plan por revisar.</p>
+            )}
+            {[d, cmp].map((opt) => (
+              <div key={opt.weeks}>
+                <div className="between">
+                  {opt.weeks} semanas <b>{m(opt.installment)} por semana</b>
+                </div>
+                <p className="sub">
+                  Interés total {m(opt.interest)} · Total {m(opt.total)}
+                </p>
+                {!hidden && (
+                  <div className="ev-track">
+                    <i style={{ width: 400 / opt.weeks + "%" }} />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : <p role="status">{unavailable}</p>}
     </>
   );
 }

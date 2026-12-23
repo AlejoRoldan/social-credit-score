@@ -12,8 +12,7 @@ import {
 import {
   assess,
   catalog,
-  demoDate,
-  quote,
+  colombiaDay,
   purposes,
 } from "../backend/domain/credit-engine-state.mjs";
 import { base, economy } from "./economia.mjs";
@@ -163,11 +162,11 @@ export function CostCard({ plan: p }: { plan: Plan }) {
             días. Recibes el monto completo. No se descuentan comisiones.
           </p>
           <p>
-            Simulación del 17 dic 2026. La referencia corresponde al mes de
-            origen. Las fechas siguientes son proyecciones.
+            Simulación del {p.day}. Referencia del {catalog.from} al {catalog.until}.
+            Las fechas siguientes son proyecciones.
           </p>
           <a href={catalog.source} target="_blank" rel="noreferrer">
-            Consultar la SFC · Diciembre de 2026 <ArrowUpRight size={15} />
+            Consultar la SFC <ArrowUpRight size={15} />
           </a>
         </div>
       </details>
@@ -198,14 +197,14 @@ export function Laboratorio() {
     [weeks, term] = useState(5),
     [loss, risk] = useState(1.5),
     [charge, fee] = useState(0),
-    [day, date] = useState<string>(demoDate);
+    [day, date] = useState(colombiaDay);
   const input = {
     amount,
     weeks,
     zone: urban ? "urbana" : "personal",
     reason: purposes[urban ? 0 : 3],
   };
-  const p = quote(input, demoDate);
+  const policy = urban ? catalog.urbano : catalog.consumo;
   const review = assess(input, day, charge);
   const calc = economy({
     ...base,
@@ -362,7 +361,7 @@ export function Laboratorio() {
           />
         </label>
         {(review.plan || review.ea !== undefined) && (
-          <Reference rate={review.ea ?? p.ea} limit={p.cap} />
+          <Reference rate={review.ea ?? review.plan!.ea} limit={policy.cap} />
         )}
         <p className="fc-message" role="status" data-ok={review.ok}>
           {review.ok ? <ShieldCheck /> : <TriangleAlert />}
@@ -373,7 +372,7 @@ export function Laboratorio() {
         <button
           className="link"
           onClick={() => {
-            date(demoDate);
+            date(colombiaDay());
             fee(0);
           }}
         >

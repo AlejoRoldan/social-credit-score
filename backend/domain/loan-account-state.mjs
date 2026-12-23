@@ -15,17 +15,16 @@ export function getLoanAccount(state, profileId) {
   const activity = stored?.requestId === reminder.requestId && stored.version === version ? stored : null;
   const paidCount = Number.isInteger(activity?.paidCount) && activity.paidCount >= 0 && activity.paidCount <= application.weeks
     ? activity.paidCount : 0;
-  const firstDue = new Date(reminder.dueDate);
-  const installments = Array.from({ length: application.weeks }, (_, index) => {
-    const number = index + 1;
-    const date = new Date(firstDue);
-    date.setUTCDate(date.getUTCDate() + index * 7);
+  /** @type {ReturnType<typeof import('./credit-engine-state.mjs').quote>['schedule']} */
+  const schedule = application.schedule;
+  const installments = schedule.map((allocation) => {
+    const { number, dueDate } = allocation;
     const paid = number <= paidCount;
     return {
       number,
-      dueDate: date.toISOString().slice(0, 10),
+      dueDate,
       amountCop: application.installment,
-      ...(state.pricingVersion === 10 ? { allocation: application.schedule[index] } : {}),
+      allocation,
       paid,
       reference: paid ? `SIM-V${version}-C${number}` : null,
     };

@@ -240,7 +240,7 @@ En `Aliados.html` elige fundación, empresa, fondo de empleados, caja de compens
 | Pruebas y mantenimiento | `node:test`, `node:assert` y navegadores Chromium para la raíz. Playwright Core con Chrome para las vistas de `ui-next`, APCA mediante `apca-w3` para contrastes seleccionados y Prettier para formato. |
 | Integración y despliegue | Git, GitHub y [GitHub Actions](.github/workflows/ci.yml). El [Dockerfile](Dockerfile) usa Node 24 sobre Debian. [Render](render.yaml) configura el servicio de pruebas con revisión de salud en `/healthz`. Ambos apuntan a la demo original y el piloto. La V13 se distribuye por separado como HTML estático. |
 
-**Alcance financiero.** El escenario de crédito de la V13 reutiliza el catálogo de demostración de diciembre de 2026 y un reloj de prueba. No consulta tasas vigentes en línea. Si no puede clasificar el destino, deja la cotización pendiente. Consulta los [supuestos, límites y fórmulas](ui-next/README.md) antes de interpretar los resultados.
+**Alcance financiero.** Ambos simuladores usan el motor V10 y el catálogo de demostración de diciembre de 2026. La fecha de Colombia determina la vigencia. Si falta la referencia o no se puede clasificar el destino, la cotización queda bloqueada. La aplicación no descarga tasas en línea. Consulta los [supuestos, límites y fórmulas](ui-next/README.md) antes de interpretar los resultados.
 
 ## Pruebas
 

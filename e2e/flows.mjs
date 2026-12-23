@@ -1,3 +1,4 @@
+import { testInstant } from '../backend/fixtures/catalog-clock.mjs';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { amounts, terms } from '../backend/domain/demo-state.mjs';
@@ -24,7 +25,7 @@ after(async () => {
 });
 
 async function open(t, width) {
-  const page = await browser.page(t, width);
+  const page = await browser.page(t, width, testInstant);
   await page.open(url);
   return page;
 }
@@ -173,7 +174,7 @@ async function tabTo(page, selector) {
 }
 
 test('el HTML directo muestra cómo arrancar y la demo funciona por HTTP con teclado', async (t) => {
-  const page = await browser.page(t, 320);
+  const page = await browser.page(t, 320, testInstant);
   await page.open(new URL('../frontend/index.html', import.meta.url).href, false);
   await page.text('#startup-message', /node serve\.mjs/);
   await notVisible(page, '#start-demo');
@@ -204,7 +205,7 @@ test('el HTML directo muestra cómo arrancar y la demo funciona por HTTP con tec
     await tabTo(page, selector);
     await page.key('Enter', 'Enter', 13);
   }
-  await page.text('#payment-summary', /Cuota 1.*66\.000/);
+  await page.text('#payment-summary', /Cuota 1.*60\.746/);
   await tabTo(page, '#payment-dialog [value="confirm"]');
   await page.key('Enter', 'Enter', 13);
   await page.text('#payment-receipt', /SIM-V1-C1/);
@@ -251,8 +252,9 @@ test('solicitud normal, respaldo, pausa, costo, revisión, desembolso único y p
   await notVisible(page, '#open-current-sheet');
   await changeProfile(page, 'diana');
   await page.click('#review-button');
-  await page.text('#review [data-field="installment"]', /82\.500/);
-  await page.text('#review [data-cost-warning]', /2\s*% semanal.*desembolso simulado quedará bloqueado/);
+  await page.text('#review [data-field="installment"]', /75\.776/);
+  await notVisible(page, '#review [data-cost-warning]');
+  await page.text('#review [data-field="annualRate"]', /23,\d+\s*%/);
   await page.reload();
   await page.text('#review-title', /Revisa y envía/);
   await page.click('#send-form button[type="submit"]');
@@ -279,27 +281,26 @@ test('solicitud normal, respaldo, pausa, costo, revisión, desembolso único y p
   await page.text('#sheet-votes', /0 de 5/);
   for (const member of members) {
     await openBallot(page, member);
-    await page.click('[data-decision="approve"]');
+    await page.click(member === 'ana' ? '[data-decision="reject"]' : '[data-decision="approve"]');
   }
   await changeProfile(page, 'diana');
-  await page.text('#success-title', /Desembolso bloqueado/);
-  await page.text('#applicant-disbursement', /Bloqueado por costo/);
-  await page.text('#applicant-disbursement-next', /plazo que cumpla el límite/);
+  await page.text('#success-title', /Solicitud rechazada/);
+  await page.text('#applicant-disbursement', /Bloqueado por la decisión del grupo/);
   await navigate(page, 'finance');
   await page.text('#budget-credit', /1\.000\.000/);
   await navigate(page, 'application');
   await page.click('#edit-revision');
-  await page.text('#revision-preview [data-cost-warning]', /desembolso simulado quedará bloqueado/);
+  await notVisible(page, '#revision-preview [data-cost-warning]');
   await setWeeks(page, 5);
   await notVisible(page, '#revision-preview [data-cost-warning]');
   await page.click('#term-comparison summary');
   await page.select('#alternative-weeks', '8');
   await page.text('#current-term [data-field="weeks"]', /5 semanas/);
-  await page.text('#alternative-term [data-field="installment"]', /41\.250/);
+  await page.text('#alternative-term [data-field="installment"]', /38\.200/);
   await page.click('#choose-alternative');
   await page.reload();
   await page.text('#needs-title', /versión 2/);
-  await page.text('#revision-preview [data-field="installment"]', /41\.250/);
+  await page.text('#revision-preview [data-field="installment"]', /38\.200/);
   await notVisible(page, '#revision-preview [data-cost-warning]');
   await page.click('#draft-submit');
 
@@ -316,7 +317,7 @@ test('solicitud normal, respaldo, pausa, costo, revisión, desembolso único y p
   await page.text('#applicant-disbursement', /Desembolso simulado registrado/);
   await page.text('#open-account', /Ver mi crédito/);
   await notVisible(page, '#edit-revision');
-  await page.text('[data-reminder-amount]', /41\.250/);
+  await page.text('[data-reminder-amount]', /38\.200/);
   await page.click('[data-intention="need-to-talk"]');
   assert.equal(await page.evaluate('document.activeElement.id'), 'account-help-title');
   await notVisible(page, '#account-help-status');
@@ -356,7 +357,7 @@ test('la demo guiada conserva la reserva, los aportes y el avance de cada recorr
   const page = await open(t);
   await startRequest(page, '8');
   await approveGuided(page);
-  await page.text('[data-reminder-amount]', /66\.000/);
+  await page.text('[data-reminder-amount]', /60\.746/);
   await page.click('[data-intention="plan-to-pay"]');
   await page.click('#simulate-installment');
   await page.text('#installment', /Ejercicio de impago con datos de ejemplo/);
@@ -424,6 +425,28 @@ test('el ejercicio de círculos empieza sin respaldos y conserva su avance separ
   await page.text('#sheet-votes', /0 de 5 votos/);
 });
 
+test('el destino cambia la cuota y el vencimiento oculta costos y bloquea envíos', async (t) => {
+  const page = await open(t, 320);
+  await page.text('#home-example', /60\.746.*303\.730/);
+  await page.click('#home-application');
+  await page.text('#revision-preview', /60\.746.*303\.730/);
+  await page.click('#reasons input');
+  await page.text('#revision-preview [data-cost-warning]', /verificar el destino/);
+  await page.select('#zone', 'rural');
+  assert.ok(await page.evaluate('document.querySelector("#draft-submit").disabled'));
+  await page.select('#zone', 'urbana');
+  await page.text('#revision-preview', /61\.170.*305\.850/);
+  await page.reload();
+  await page.text('#revision-preview', /61\.170.*305\.850/);
+  await page.evaluate("Date.now = () => Date.parse('2027-01-01T05:00:00Z'); window.dispatchEvent(new Event('focus'))");
+  await page.text('#rate-warning', /Falta una referencia vigente/);
+  assert.ok(await page.evaluate('document.querySelector("#draft-submit").disabled'));
+  await notVisible(page, '#term-comparison');
+  await navigate(page, 'home');
+  await notVisible(page, '#home-example');
+  assert.ok(await page.evaluate('document.querySelector("#start-demo").disabled'));
+});
+
 test('el simulador y Mi crédito muestran costos, pagos y ayuda privada durante el recorrido', async (t) => {
   const page = await open(t, 320);
   await page.click('#home-support');
@@ -432,19 +455,19 @@ test('el simulador y Mi crédito muestran costos, pagos y ayuda privada durante 
   await page.click('#home-application');
   await page.type('#amount', String(amounts.indexOf(400_000)));
   await page.type('#weeks', String(terms.indexOf(8)));
-  await page.text('#revision-preview', /55\.000.*440\.000/);
+  await page.text('#revision-preview', /50\.934.*407\.472/);
   await page.text('#amount-display', /400\.000/);
   await page.text('#weeks-display', /8 semanas/);
   await page.click('.simulator-breakdown summary');
-  await page.text('#revision-preview [data-field="firstDue"]', /23 de noviembre de 2026/);
+  await page.text('#revision-preview [data-field="firstDue"]', /24 de diciembre de 2026/);
   await setWeeks(page, 8);
   await page.evaluate('document.querySelector("#term-comparison summary").focus()');
   await page.key('Enter', 'Enter', 13);
   await page.key('Tab', 'Tab', 9);
   assert.equal(await page.evaluate('document.activeElement.id'), 'alternative-weeks');
   await page.select('#alternative-weeks', '4');
-  await page.text('#current-term', /8 semanas.*55\.000.*440\.000/);
-  await page.text('#alternative-term', /4 semanas.*110\.000.*440\.000.*desembolso simulado quedará bloqueado/);
+  await page.text('#current-term', /8 semanas.*50\.934.*407\.472/);
+  await page.text('#alternative-term', /4 semanas.*101\.035.*404\.140/);
   assert.equal(await page.evaluate(`(() => {
     const current = document.querySelector('#current-term').getBoundingClientRect();
     const alternative = document.querySelector('#alternative-term').getBoundingClientRect();
@@ -459,42 +482,42 @@ test('el simulador y Mi crédito muestran costos, pagos y ayuda privada durante 
   assert.equal(await page.evaluate('document.activeElement.id'), 'choose-alternative');
   await page.key('Enter', 'Enter', 13);
   assert.equal(await page.evaluate('document.activeElement.id'), 'weeks');
-  await page.text('#revision-preview', /88\.000.*440\.000/);
+  await page.text('#revision-preview', /80\.994.*404\.970/);
   await page.reload();
   assert.equal(await page.evaluate('document.querySelector("#weeks").getAttribute("aria-valuetext")'), '5 semanas');
   await notVisible(page, '#navigation [data-go="account"]');
 
   await approveGuided(page);
   await page.click('#open-account');
-  await page.text('#account-next-date', /23 de noviembre de 2026/);
-  await page.text('#account-balance', /330\.000/);
+  await page.text('#account-next-date', /24 de diciembre de 2026/);
+  await page.text('#account-balance', /303\.730/);
   await page.click('#review-payment');
-  await page.text('#payment-summary', /Cuota 1.*66\.000.*23 de noviembre de 2026/);
+  await page.text('#payment-summary', /Cuota 1.*60\.746.*24 de diciembre de 2026/);
   await page.click('#payment-dialog [value="cancel"]');
-  await page.text('#account-balance', /330\.000/);
+  await page.text('#account-balance', /303\.730/);
   await page.text('#payment-progress-label', /0 de 5/);
   await notVisible(page, '#payment-receipt');
   await page.click('#review-payment');
   await page.click('#payment-dialog [value="confirm"]');
   await page.text('#payment-receipt', /SIM-V1-C1/);
-  await page.text('#account-balance', /264\.000/);
-  await page.text('#account-next-date', /30 de noviembre de 2026/);
+  await page.text('#account-balance', /242\.984/);
+  await page.text('#account-next-date', /31 de diciembre de 2026/);
   await page.evaluate(`document.querySelector('#payment-dialog form')
     .requestSubmit(document.querySelector('#payment-dialog [value="confirm"]'))`);
-  await page.text('#account-balance', /264\.000/);
-  await page.text('#account-next-date', /30 de noviembre de 2026/);
+  await page.text('#account-balance', /242\.984/);
+  await page.text('#account-next-date', /31 de diciembre de 2026/);
   assert.equal(await page.evaluate('document.documentElement.scrollWidth > innerWidth'), false);
   await page.click('.account-calendar summary');
-  await page.text('#account-installments', /Cuota 1.*Pagada.*23 de noviembre.*SIM-V1-C1.*Cuota 2.*Pendiente/);
+  await page.text('#account-installments', /Cuota 1.*Pagada.*24 de diciembre.*SIM-V1-C1.*Cuota 2.*Pendiente/);
   await page.select('#account-help-reason', 'Bajaron mis ingresos o ventas');
   await page.click('#account-help-form button');
   await page.text('#account-help-status', /Solicitud simulada registrada/);
   await page.reload();
   await page.text('#payment-progress-label', /1 de 5/);
   await page.text('#payment-receipt', /SIM-V1-C1/);
-  await page.text('#account-balance', /264\.000/);
+  await page.text('#account-balance', /242\.984/);
   await page.click('.account-calendar summary');
-  await page.text('#account-installments', /SIM-V1-C1.*Cuota 2.*30 de noviembre/);
+  await page.text('#account-installments', /SIM-V1-C1.*Cuota 2.*31 de diciembre/);
   await page.text('#account-help-status', /Bajaron mis ingresos o ventas/);
   await changeProfile(page, 'ana');
   await notVisible(page, '#navigation [data-go="account"]');
@@ -504,7 +527,7 @@ test('el simulador y Mi crédito muestran costos, pagos y ayuda privada durante 
   await navigate(page, 'account');
   for (let number = 2; number <= 5; number++) {
     await page.click('#review-payment');
-    await page.text('#payment-summary', new RegExp(`Cuota ${number}.*66\\.000`));
+    await page.text('#payment-summary', new RegExp(`Cuota ${number}.*60\\.746`));
     await page.click('#payment-dialog [value="confirm"]');
   }
   await page.reload();

@@ -1,10 +1,11 @@
 import {
   amounts, applicant, checkCost, contributionLimit, countConfirmed, createDemoState, getApplicationStatus, getInbox,
-  firstInstallmentDueDate, getDisbursementAuthorization, getInstallmentReminder, getRecordedDisbursement, getSupportStatus, inviteSupporter,
+  getDisbursementAuthorization, getInstallmentReminder, getRecordedDisbursement, getSupportStatus, inviteSupporter,
   isStoredDemoState, loanDetails, minimumSupporters, reasons,
   pauseForMeeting, recordInstallmentIntention, recordVote, respondToInvitation, resumeAfterMeeting, submitApplication,
   submitRevision, supporters, terms, updateDraft,
 } from '../../backend/domain/demo-state.mjs';
+import { assess, catalog, colombiaDay, inPeriod, unavailable } from '../../backend/domain/credit-engine-state.mjs';
 import {
   canViewFinance, getDisbursementStatus, getFinanceDashboard, registerDisbursement, restoreFinance,
 } from '../../backend/domain/finance-state.mjs';
@@ -28,8 +29,8 @@ const sessionSuffix = circleExercise ? '-ejercicio-circulo' : '';
 const storageKey = `credito-comunitario-hu-1-1${sessionSuffix}`;
 const presentationKey = `credito-comunitario-hu-2-2${sessionSuffix}`;
 const currency = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
-const percent = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 2 });
-const percentagePoints = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
+const percent = new Intl.NumberFormat('es-CO', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 3 });
+let today = colombiaDay();
 const money = (amount) => `$${currency.format(amount)} COP`;
 const reminderDate = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'UTC' });
 const reminderNextSteps = {
@@ -179,6 +180,7 @@ function openJourney(useGuide, reset = false, moveFocus = true) {
   draftForm.elements.amount.value = amounts.indexOf(state.draft.amount);
   draftForm.elements.weeks.value = terms.indexOf(state.draft.weeks);
   draftForm.elements.reason.value = state.draft.reason;
+  draftForm.elements.zone.value = state.draft.zone;
   resetDraftForm();
   if (!guided && presentation.normalRevision) {
     const { version, details, electorate } = presentation.normalRevision;
@@ -199,17 +201,20 @@ function announce(message) {
 }
 
 function fillDetails(section, details) {
-  const { weeklyRate, limit, withinLimit } = checkCost(details);
+  const { withinLimit } = checkCost(details);
   const container = byId(section);
   const fields = {
     ...details,
     amount: money(details.amount),
     weeks: `${details.weeks} semanas`,
-    firstDue: reminderDate.format(new Date(firstInstallmentDueDate)),
+    firstDue: reminderDate.format(new Date(details.schedule[0].dueDate)),
     installment: money(details.installment),
     interest: money(details.interest),
     total: money(details.total),
-    weeklyRate: percent.format(weeklyRate),
+    annualRate: percent.format(details.ea),
+    cap: percent.format(details.cap),
+    modality: catalog[details.segment].name,
+    period: `${catalog.from} – ${catalog.until}`,
   };
 
   for (const field of container.querySelectorAll('[data-field]')) {
@@ -219,7 +224,7 @@ function fillDetails(section, details) {
   const warning = container.querySelector('[data-cost-warning]');
   if (warning) {
     warning.hidden = withinLimit;
-    warning.textContent = withinLimit ? '' : `La tasa supera el límite de ejemplo del ${percent.format(limit)} semanal. Aunque el grupo apruebe la solicitud, el desembolso simulado quedará bloqueado.`;
+    warning.textContent = withinLimit ? '' : unavailable;
   }
 }
 
@@ -230,7 +235,7 @@ function renderCircle() {
   byId('progress').textContent = missing > 0
     ? `${confirmed} de ${minimumSupporters} respaldos confirmados. ${missing === 1 ? 'Falta 1 respaldo.' : `Faltan ${missing} respaldos.`}`
     : `${confirmed} respaldos confirmados. Ya puedes revisar la solicitud.`;
-  byId('review-button').disabled = missing > 0;
+  byId('review-button').disabled = missing > 0 || !inPeriod(today);
   byId('support-next').hidden = missing <= 0;
   byId('pending-hint').hidden = !supporters.some(({ id }) => getSupportStatus(state, id) === 'pending');
 
@@ -338,7 +343,7 @@ function renderApplicantStatus() {
     rejected: 'El grupo completó la votación con al menos un voto en contra. Puedes preparar una nueva versión para que el grupo vuelva a decidir.',
   }[round.status];
 
-  const { weeklyRate, limit, withinLimit } = cost;
+  const { withinLimit } = cost;
   const disbursementStatus = {
     recorded: 'Desembolso simulado registrado',
     authorized: 'Habilitado',
@@ -359,29 +364,20 @@ function renderApplicantStatus() {
   next.hidden = !blocked;
   next.textContent = '';
   if (blocked) {
-    next.textContent = 'Puedes preparar una nueva versión con un plazo que cumpla el límite de costo.';
+    next.textContent = unavailable;
     if (disbursement.status === 'insufficient-credit') {
       const available = getFinanceDashboard(state, applicant.id).budget.creditCop;
       next.textContent = `La solicitud es de ${money(application.amount)} y el presupuesto dispone de ${money(available)}. Puedes preparar una nueva versión con un monto dentro del saldo disponible.`;
     }
   }
   const edit = byId('edit-revision');
-  edit.hidden = recorded;
+  edit.hidden = recorded || !inPeriod(today);
   edit.classList.toggle('secondary', !blocked && round.status !== 'rejected');
   byId('simulate-installment').hidden = !guided || !recorded;
   byId('open-account').hidden = !recorded;
 
-  const displayedRate = percent.format(weeklyRate);
-  const displayedLimit = percent.format(limit);
-  const comparison = `La tasa ilustrativa es ${displayedRate} por semana y el límite ficticio es ${displayedLimit}.`;
-  const excess = (weeklyRate - limit) * 100;
-  if (!withinLimit && excess < 0.01) {
-    byId('applicant-cost').textContent = `La tasa semanal supera el límite ficticio de ${displayedLimit} por menos de 0,01 puntos porcentuales. Al redondear, la tasa se muestra como ${displayedRate}.`;
-    return;
-  }
-  byId('applicant-cost').textContent = withinLimit
-    ? `${comparison} El costo cumple la regla de la demo.`
-    : `${comparison} La tasa supera el límite por ${percentagePoints.format(excess)} puntos porcentuales.`;
+  const comparison = `Tasa efectiva anual de la solicitud: ${percent.format(application.ea)}. Referencia: ${percent.format(application.cap)}.`;
+  byId('applicant-cost').textContent = recorded || withinLimit ? comparison : unavailable;
 }
 
 function fillPaymentPlanForm(values) {
@@ -829,8 +825,9 @@ function renderSheet({ application, limit, version, isCurrent, rounds }) {
   byId('sheet-decision').textContent = ownDecision(round);
   byId('sheet-history-restriction').hidden = isCurrent;
 
-  const canPause = isCurrent && round.status === 'review';
-  const canResume = isCurrent && round.status === 'meeting';
+  const eligible = isCurrent && checkCost(application).withinLimit;
+  const canPause = eligible && round.status === 'review';
+  const canResume = eligible && round.status === 'meeting';
   const votingActions = byId('voting-actions');
   byId('guided-after-vote').hidden = !guided || !getRecordedDisbursement(state);
   votingActions.hidden = !canPause && !canResume;
@@ -850,7 +847,20 @@ function renderSheet({ application, limit, version, isCurrent, rounds }) {
   }));
 }
 
+function refreshRates() {
+  today = colombiaDay();
+  const active = inPeriod(today);
+  byId('rate-warning').hidden = active;
+  byId('rate-warning').textContent = active ? '' : unavailable;
+  byId('home-example').hidden = !active;
+  if (active) fillDetails('home-example', loanDetails(createDemoState().draft));
+  byId('start-demo').disabled = !active && !presentation.guided;
+  byId('reset-demo').disabled = !active;
+  byId('send-form').querySelector('[type="submit"]').disabled = !active;
+}
+
 function show(requestedView, moveFocus = true) {
+  refreshRates();
   const isApplicant = profile.value === applicant.id;
   const financeAllowed = canViewFinance(state, profile.value);
   const installmentAllowed = !guided || Boolean(getRecordedDisbursement(state));
@@ -908,7 +918,8 @@ function show(requestedView, moveFocus = true) {
     if (view === 'circle') renderCircle();
     if (view === 'needs') renderCostPreview();
     if (view === 'review') {
-      fillDetails('review', loanDetails(state.draft));
+      if (inPeriod(today)) fillDetails('review', loanDetails(state.draft));
+      else for (const field of byId('review').querySelectorAll('[data-field]')) field.textContent = '—';
       byId('review-recipients').textContent = `Recibirán la ficha las ${countConfirmed(state)} personas que confirmaron.`;
     }
   } else {
@@ -972,6 +983,7 @@ function readDetails(form) {
   return {
     amount: amounts[Number(form.get('amount'))],
     reason: form.get('reason'),
+    zone: reasons.indexOf(form.get('reason')) >= 3 ? 'personal' : form.get('zone'),
     weeks: terms[Number(form.get('weeks'))],
   };
 }
@@ -989,7 +1001,21 @@ function renderCostPreview() {
     byId(`${key}-display`).textContent = value;
     draftForm.elements[key].setAttribute('aria-valuetext', value);
   }
-  fillDetails('revision-preview', loanDetails(draft));
+  byId('business-area').hidden = draft.zone === 'personal';
+  if (draft.zone === 'personal') draftForm.elements.zone.value = '';
+  const result = assess(draft, colombiaDay());
+  byId('draft-submit').disabled = !result.ok;
+  termComparison.hidden = !result.ok;
+  if (!result.ok) {
+    const preview = byId('revision-preview');
+    preview.hidden = false;
+    for (const field of preview.querySelectorAll('[data-field]')) field.textContent = '—';
+    const warning = preview.querySelector('[data-cost-warning]');
+    warning.hidden = false;
+    warning.textContent = result.issue;
+    return;
+  }
+  fillDetails('revision-preview', result.plan);
   byId('revision-preview').hidden = false;
   renderTermComparison(draft);
 }
@@ -999,7 +1025,7 @@ const alternativeWeeks = byId('alternative-weeks');
 for (const list of termComparison.querySelectorAll('[data-term-facts]')) {
   for (const [field, label] of [
     ['amount', 'Recibes'], ['installment', 'Cuota semanal'], ['total', 'Total a pagar'],
-    ['firstDue', 'Primer vencimiento'], ['interest', 'Intereses de ejemplo'], ['weeklyRate', 'Tasa ilustrativa semanal'],
+    ['firstDue', 'Primer vencimiento'], ['interest', 'Intereses de ejemplo'], ['annualRate', 'Tasa efectiva anual'], ['cap', 'Referencia anual'],
   ]) {
     const row = document.createElement('div');
     const term = document.createElement('dt');
@@ -1012,6 +1038,7 @@ for (const list of termComparison.querySelectorAll('[data-term-facts]')) {
 }
 
 function renderTermComparison(draft) {
+  if (!assess(draft, colombiaDay()).ok) return;
   if (!alternativeWeeks.options.length || alternativeWeeks.dataset.current !== String(draft.weeks)) {
     const choices = terms.filter((weeks) => weeks !== draft.weeks);
     const previous = Number(alternativeWeeks.value);
@@ -1318,7 +1345,7 @@ draftForm.addEventListener('change', (event) => {
   if (editingVersion) saveNavigation();
   else saveDraft();
   if (!byId('revision-preview').hidden) renderCostPreview();
-  if (loanSliders.includes(event.target)) {
+  if (loanSliders.includes(event.target) && !byId('draft-submit').disabled) {
     const { installment, total } = loanDetails(readDetails(new FormData(draftForm)));
     announce(`Cuota semanal ${money(installment)}. Total a pagar ${money(total)}.`);
   }
@@ -1343,7 +1370,8 @@ draftForm.addEventListener('submit', (event) => {
   announce(`${byId('applicant-version').textContent}. ${byId('applicant-status').textContent}.`);
 });
 
-function renderRevisionForm(version, { amount, reason, weeks }, electorate) {
+function renderRevisionForm(version, { amount, reason, weeks, zone }, electorate) {
+  draftForm.elements.zone.value = zone;
   editingVersion = version;
   draftForm.elements.amount.value = amounts.indexOf(amount);
   draftForm.elements.reason.value = reason;
@@ -1440,6 +1468,13 @@ byId('send-form').addEventListener('submit', (event) => {
 });
 
 for (const label of document.querySelectorAll('[data-applicant-name]')) label.textContent = applicant.name;
+function refreshDay() {
+  if (today !== colombiaDay()) show(currentView, false);
+}
+window.addEventListener('focus', refreshDay);
+document.addEventListener('visibilitychange', refreshDay);
+document.addEventListener('click', refreshDay, true);
+setInterval(refreshDay, 60_000);
 renderScoreComparison();
 openJourney(guided, false, false);
 byId('startup-message').hidden = true;

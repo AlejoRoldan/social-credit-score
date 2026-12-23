@@ -33,6 +33,7 @@
   </header>
 
   <main class="shell">
+    <p id="rate-warning" role="alert" class="callout callout-attention" hidden></p>
     <p id="announcement" class="sr-only" role="status"></p>
     <p id="startup-message" class="callout callout-attention">Si la demo no carga, activa JavaScript y ejecuta <code>node serve.mjs</code> desde la carpeta del proyecto. Luego abre <a href="http://127.0.0.1:8000/">la demo en el servidor local</a>.</p>
     <section class="card home-card" id="home" aria-labelledby="home-title" hidden>
@@ -44,12 +45,12 @@
           <button type="button" id="home-support">Tengo una invitación</button>
         </div>
       </div>
-      <div class="home-example">
-        <h2>Ejemplo a 5 semanas</h2>
+      <div class="home-example" id="home-example" hidden>
+        <h2>Consumo · 5 semanas</h2>
         <p class="home-example-amount">$300.000 <span>COP</span></p>
         <dl>
-          <div><dt>Cuota semanal</dt><dd>$66.000 COP</dd></div>
-          <div><dt>Total a pagar</dt><dd>$330.000 COP</dd></div>
+          <div><dt>Cuota semanal</dt><dd data-field="installment"></dd></div>
+          <div><dt>Total a pagar</dt><dd data-field="total"></dd></div>
         </dl>
       </div>
     </section>
@@ -89,7 +90,10 @@
                 <div><dt>Monto que recibirías</dt><dd data-field="amount"></dd></div>
                 <div><dt>Primer vencimiento de ejemplo</dt><dd data-field="firstDue"></dd></div>
                 <div><dt>Intereses de ejemplo</dt><dd data-field="interest"></dd></div>
-                <div><dt>Tasa ilustrativa semanal</dt><dd data-field="weeklyRate"></dd></div>
+                <div><dt>Modalidad simulada</dt><dd data-field="modality"></dd></div>
+                <div><dt>Tasa efectiva anual</dt><dd data-field="annualRate"></dd></div>
+                <div><dt>Referencia anual</dt><dd data-field="cap"></dd></div>
+                <div><dt>Vigencia de la referencia</dt><dd data-field="period"></dd></div>
               </dl>
               <p>La tasa y el límite son ejemplos de esta simulación. No constituyen una oferta de crédito.</p>
             </details>
@@ -98,6 +102,14 @@
         <fieldset id="reasons">
           <legend>¿Para qué lo necesitas?</legend>
         </fieldset>
+        <div id="business-area" hidden>
+          <label for="zone">¿Dónde se realiza la actividad del negocio?</label>
+          <select id="zone" name="zone">
+            <option value="">Elige una zona</option>
+            <option value="urbana">Zona urbana</option>
+            <option value="rural">Zona rural u otra zona</option>
+          </select>
+        </div>
         <fieldset id="revision-electorate" aria-describedby="electorate-hint" hidden>
           <legend>Personas habilitadas para votar</legend>
           <p id="electorate-hint">Elige al menos cinco personas que confirmaron su respaldo.</p>
@@ -180,7 +192,10 @@
         <div><dt>Frecuencia de pago</dt><dd data-field="frequency"></dd></div>
         <div><dt>Valor de cada cuota</dt><dd data-field="installment"></dd></div>
         <div><dt>Intereses de ejemplo</dt><dd data-field="interest"></dd></div>
-        <div><dt>Tasa ilustrativa prorrateada por semana</dt><dd data-field="weeklyRate"></dd></div>
+        <div><dt>Modalidad simulada</dt><dd data-field="modality"></dd></div>
+        <div><dt>Tasa efectiva anual</dt><dd data-field="annualRate"></dd></div>
+        <div><dt>Referencia anual</dt><dd data-field="cap"></dd></div>
+        <div><dt>Vigencia de la referencia</dt><dd data-field="period"></dd></div>
       </dl>
       <p id="review-recipients"></p>
       <p class="callout callout-attention" data-cost-warning hidden></p>
@@ -622,7 +637,10 @@
         <div><dt>Frecuencia de pago</dt><dd data-field="frequency"></dd></div>
         <div><dt>Valor de cada cuota</dt><dd data-field="installment"></dd></div>
         <div><dt>Intereses de ejemplo</dt><dd data-field="interest"></dd></div>
-        <div><dt>Tasa ilustrativa prorrateada por semana</dt><dd data-field="weeklyRate"></dd></div>
+        <div><dt>Modalidad simulada</dt><dd data-field="modality"></dd></div>
+        <div><dt>Tasa efectiva anual</dt><dd data-field="annualRate"></dd></div>
+        <div><dt>Referencia anual</dt><dd data-field="cap"></dd></div>
+        <div><dt>Vigencia de la referencia</dt><dd data-field="period"></dd></div>
         <div><dt>Total que pagaría <span data-applicant-name></span></dt><dd data-field="total"></dd></div>
       </dl>
       <p>La tasa es un ejemplo de esta simulación. No constituye una oferta de crédito.</p>
