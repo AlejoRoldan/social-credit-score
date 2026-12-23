@@ -150,6 +150,21 @@ try {
     /25\.557\.656/,
   );
   assert(!(await p.locator(".op-nav").count()));
+  await p.getByText("¿Cuánto deben aportar las instituciones?").click();
+  const pricing = p.getByRole("region", { name: "Equilibrio institucional" });
+  assert.match(await pricing.innerText(), /77\.444\.159/);
+  await pricing.getByLabel("Factura institucional").selectOption("0");
+  assert.match(await pricing.innerText(), /56\.159\.459/);
+  await pricing.getByLabel("Factura institucional").selectOption("1");
+  await pricing.getByLabel("Condiciones").selectOption("1");
+  await pricing.getByLabel("Instituciones iniciales").selectOption("5");
+  assert.match(await pricing.innerText(), /30\.545\.545/);
+  assert.match(await pricing.innerText(), /1\.502\.968/);
+  await pricing.getByLabel("Contratación").selectOption("0");
+  assert.match(await pricing.innerText(), /−\$107\.623\.788/);
+  await pricing.getByLabel("Plan del aliado").selectOption("0");
+  assert.match(await pricing.innerText(), /Se supera el límite/);
+  assert.match(await current.innerText(), /12\.187\.296/);
   await shot("aporte");
   const download = p.waitForEvent("download");
   await click("Exportar CSV");

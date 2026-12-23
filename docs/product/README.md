@@ -2,6 +2,7 @@
 
 - [Guía por historia de usuario](guia-demo.md)
 - [Viabilidad del préstamo a 36 meses](viabilidad-36-meses.md)
+- [Propuesta de sostenibilidad institucional (PDF)](sostenibilidad-institucional.pdf) y [guía de validación comercial](validacion-institucional.md)
 - [Benchmark de crédito comunitario y microcrédito](research/credit-community-benchmark.md)
 - [Benchmark fintech para V2](research/benchmark-fintech-v2.md)
 - [Implicaciones para Entrevecinos](research/implicaciones-benchmark.md)
