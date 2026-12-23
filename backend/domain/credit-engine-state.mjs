@@ -18,7 +18,17 @@ export const catalog = Object.freeze({
     cap: 0.9191,
   }),
 });
-export const demoDate = "2026-12-17";
+
+// El catálogo se valida en la fecha civil colombiana, incluso fuera del país.
+const localDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/Bogota",
+  year: "numeric", month: "2-digit", day: "2-digit",
+});
+export function colombiaDay(now = Date.now()) {
+  return localDate.format(now);
+}
+
+export const unavailable = "Falta una referencia vigente para esta fecha. Las nuevas solicitudes están pausadas.";
 export const purposes = Object.freeze([
   "Comprar insumos para el negocio",
   "Reparar el equipo de trabajo",
@@ -32,13 +42,11 @@ export function classify(reason, zone) {
   if (i >= 3) return zone === "personal" ? "consumo" : null;
   return zone === "urbana" ? "urbano" : null;
 }
-export function inPeriod(day) {
-  return (
-    typeof day === "string" &&
-    /^2026-12-(0[1-9]|[12][0-9]|3[01])$/.test(day) &&
-    day >= catalog.from &&
-    day <= catalog.until
-  );
+export function inPeriod(day, period = catalog) {
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const date = new Date(day);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day &&
+    day >= period.from && day <= period.until;
 }
 export function assess(
   { amount, weeks, reason, zone },
@@ -53,7 +61,7 @@ export function assess(
       issue: "Se necesita verificar el destino y la zona de la actividad.",
     };
   if (!inPeriod(day))
-    return { ok: false, issue: "Falta una referencia vigente para esa fecha." };
+    return { ok: false, issue: unavailable };
   if (![200000, 300000, 400000].includes(amount) || ![4, 5, 8].includes(weeks))
     return { ok: false, issue: "Monto o plazo fuera del piloto." };
   if (

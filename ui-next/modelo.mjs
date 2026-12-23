@@ -1,3 +1,4 @@
+import { catalog, inPeriod } from "../backend/domain/credit-engine-state.mjs";
 import { writeFileSync } from "node:fs";
 import { installmentAt, effectiveAnnual } from "./cost-review.mjs";
 import { base, economy } from "./economia.mjs";
@@ -99,8 +100,8 @@ function start() {
         s = x.stage(p.volume);
       const points = x.threshold && x.threshold < 1e7 ? [x.threshold] : [];
       const warning =
-        (p.share < 100 && p.consumer >= 29.27) ||
-        (p.share > 0 && p.business >= 91.91);
+        (p.share < 100 && p.consumer >= catalog.consumo.cap * 100) ||
+        (p.share > 0 && p.business >= catalog.urbano.cap * 100);
       const costs = [
         ["Ingreso por intereses", x.interest],
         ["Operación", x.operations],
@@ -109,8 +110,10 @@ function start() {
       ];
       const max = Math.max(1, ...costs.map((r) => r[1]));
       $("result").innerHTML =
-        (warning
-          ? '<p class="alert">Una tasa alcanza o excede la referencia de diciembre de 2026. Descartar como oferta.</p>'
+        (!inPeriod(new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Bogota" }).format(Date.now()))
+          ? '<p class="alert">Sin referencia vigente. Estos resultados son históricos.</p>'
+          : warning
+          ? '<p class="alert">Una tasa alcanza o excede la referencia del catálogo. Descartar como oferta.</p>'
           : "") +
         '<div class="hero"><small>Resultado económico mensual · COP</small><strong>' +
         money(s.result) +
@@ -231,6 +234,6 @@ const html = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="v
 <main><form id="fields"></form><section id="result" aria-live="polite"></section></main>
 <footer><h2>Cómo leer el modelo</h2><p>La tasa efectiva anual se convierte a períodos de 7 días con año de 365. Se suma el saldo inicial de cada semana para estimar fondeo y cartera promedio, con originación uniforme y 365/84 semanas por mes. La pérdida neta por ciclo es una fracción del capital, después de recuperaciones. Se supone cobro completo de intereses. Los retrasos pueden empeorar el resultado.</p>
 <p>La estructura mensual agrupa personal, soporte fijo, cumplimiento e infraestructura. El apoyo es un aporte hipotético del aliado sin recobro al usuario. El escenario eficiente supone menores costos y pérdidas y mayor monto y plazo. Exige validación antes de escalar. La mezcla corresponde a créditos de igual monto y plazo. No cambiar la clasificación para cobrar una tasa mayor.</p>
-<p>Referencias históricas del 1 al 31 de diciembre de 2026 según la <a href="https://www.superfinanciera.gov.co/publicaciones/10116342/superfinanciera-certifica-el-interes-bancario-corriente/">SFC</a> · Consumo y ordinario 29,27 % EA y popular productivo urbano 91,91 % EA. La modalidad se debe acreditar. No se evalúan otras modalidades ni cambios de vigencia. Requiere validación jurídica. No autoriza desembolsos. <a href="https://normograma.superservicios.gov.co/NORMOGRAMA/compilacion/docs/ley_2439_2024.htm">Ley 2439, art. 7</a>.</p></footer>
-<script>const base=${JSON.stringify(base)};${installmentAt};${effectiveAnnual};${economy};(${start})();</script></html>`;
+<p>Referencias del ${catalog.from} al ${catalog.until} según la <a href="${catalog.source}">SFC</a> · Consumo y ordinario ${(catalog.consumo.cap * 100).toLocaleString("es-CO")} % EA y popular productivo urbano ${(catalog.urbano.cap * 100).toLocaleString("es-CO")} % EA. La modalidad se debe acreditar. No se evalúan otras modalidades. Requiere validación jurídica. No autoriza desembolsos. <a href="https://normograma.superservicios.gov.co/NORMOGRAMA/compilacion/docs/ley_2439_2024.htm">Ley 2439, art. 7</a>.</p></footer>
+<script>const catalog=${JSON.stringify(catalog)};${inPeriod};const base=${JSON.stringify(base)};${installmentAt};${effectiveAnnual};${economy};(${start})();</script></html>`;
 writeFileSync(process.argv[2] || "dist/Modelo-Entrevecinos.html", html);

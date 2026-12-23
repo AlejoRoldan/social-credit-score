@@ -2,9 +2,11 @@
 
 ## Del simulador al primer pago
 
-1. En Inicio, elige **Simular un préstamo**. Prueba una finalidad personal y otra de negocio. Cambia el importe y el plazo para ver cómo se actualizan la cuota, el costo, el total y el primer vencimiento de ejemplo.
+Los dos simuladores usan el catálogo de prueba V10 con fecha de Colombia. Fuera de vigencia se suspenden las nuevas cotizaciones, los envíos, los votos y los desembolsos. Los pagos de créditos de la demo ya desembolsados siguen su calendario original. Las cifras de esta guía corresponden a diciembre de 2026.
+
+1. En Inicio, elige **Simular un préstamo**. Prueba una finalidad personal y otra de negocio. Para negocio confirma la zona urbana. La zona rural o sin confirmar requiere revisión. Cambia el importe y el plazo para ver cómo se actualizan la cuota, el costo, el total y el primer vencimiento de ejemplo.
 2. Continúa al grupo y envía la solicitud con cinco respaldos confirmados. Para mostrar solo el tramo final, abre **Controles de demo → Iniciar demo** y emite el último voto como Luz.
-3. Vuelve a Diana y abre **Mi crédito**. En el ejemplo guiado de $300.000 COP a cinco semanas, el saldo inicial es $330.000 COP. Confirma el pago simulado de $66.000 COP para consultar el comprobante y el nuevo saldo de $264.000 COP.
+3. Vuelve a Diana y abre **Mi crédito**. En el ejemplo guiado de $300.000 COP a cinco semanas, el saldo inicial es $303.730 COP. Confirma el pago simulado de $60.746 COP para consultar el comprobante y el nuevo saldo de $242.984 COP.
 4. Abre **Calendario y comprobantes** y revisa la siguiente fecha. Vuelve a **Mi solicitud** y elige **Necesito conversar** en el recordatorio. Comprueba que el foco llega a **Ayuda privada**, elige un motivo y confirma la solicitud simulada. Al recargar, puedes volver a consultar el estado desde el recordatorio. Cambia a Luz para comprobar que el motivo y el detalle están reservados a Diana.
 
 El calendario usa las condiciones de la versión desembolsada. El escenario de **Cuota pendiente** sigue mostrando el ejercicio independiente de reserva y aportes. El diseño del simulador y de la cuenta toma como referencia los recorridos públicos de Nu y Nequi. [Simulador de Nu](https://blog.nu.com.co/prestamo-nu-solucion-financiera-a-tu-medida/) · [Consulta de cuotas en Nequi](https://ayuda.nequi.com.co/hc/es/articles/38109505343885--Como-ver-las-cuotas-de-mi-cr%C3%A9dito-Nequi)
@@ -21,10 +23,10 @@ El calendario usa las condiciones de la versión desembolsada. El escenario de *
 
 ## Probar la HU 1.2 con seis perfiles
 
-1. Antes de enviar, elige 4 semanas para que el costo deje disponible la edición tras la primera votación. Acepta como Luz. Como Diana, invita a Mateo y acepta desde su perfil. Invita también a Rosa y deja su invitación pendiente. Envía como Diana. Ana, Camilo, Elena, José, Luz y Mateo reciben la versión 1. Rosa sigue con la bandeja vacía y Diana ve el estado en su propia vista.
+1. Antes de enviar, elige 4 semanas. Acepta como Luz. Como Diana, invita a Mateo y acepta desde su perfil. Invita también a Rosa y deja su invitación pendiente. Envía como Diana. Ana, Camilo, Elena, José, Luz y Mateo reciben la versión 1. Rosa sigue con la bandeja vacía y Diana ve el estado en su propia vista.
 2. Abre la ficha en la bandeja de Ana y vota a favor. Como Camilo, elige «Dejar pendiente para reunión». Vuelve a abrir la versión 1 desde la bandeja y comprueba que muestra «Pendiente de reunión» y ofrece «Retomar votación». Diana también ve el estado pendiente.
 3. Retoma como Elena. Comprueba que sigue siendo la versión 1 y la ronda 2 comienza con cero votos. Ana puede consultar el voto que registró en la ronda 1.
-4. Para probar la unanimidad, vota a favor desde cinco perfiles y comprueba en la vista de Diana que sigue «En revisión». El sexto voto favorable cambia el estado a «Aprobada por el grupo».
+4. Para probar la unanimidad, vota a favor desde cinco perfiles y comprueba en la vista de Diana que sigue «En revisión». Para revisar las condiciones antes del desembolso, emite el sexto voto en contra. La solicitud queda rechazada.
 5. Como Diana, elige «Preparar una nueva versión», cambia las condiciones y desmarca a Mateo. Envía la versión 2 con cinco electores. Ana ve las dos fichas con sus propias condiciones y conteos. Mateo conserva acceso a la versión 1 como historial. La versión 2 empieza con cero votos.
 6. En la versión 2, registra un voto en contra. Diana ve «En revisión» mientras falten respuestas y «Rechazada» cuando los cinco hayan votado.
 7. En Chromium, ajusta el ancho a 320 px. Usa Tab y Enter o Espacio para abrir la ficha y votar, y repite con tacto emulado en otra ronda. Comprueba que el foco es visible, que el estado se lee como texto y que los controles principales miden al menos 44 × 44 px.
@@ -33,10 +35,10 @@ La demo conserva el borrador, el grupo, las fichas y sus rondas en la sesión de
 
 ## Probar la HU 1.3 con el mismo monto a 4 y 8 semanas
 
-1. En una sesión nueva, elige $300.000 COP a 4 semanas y continúa al grupo. Acepta el respaldo como Luz. Vuelve a Diana, abre «Revisa y envía» y comprueba la tasa semanal ilustrativa de 2,5 %, los $30.000 COP de intereses, la cuota de $82.500 COP y el total de $330.000 COP.
-2. Envía y vota a favor desde las fichas de Ana, Camilo, Elena, José y Luz. Como Diana, comprueba que el grupo aprobó la solicitud y que el desembolso simulado quedó bloqueado por costo. La tasa supera por 0,5 puntos porcentuales el límite ficticio de 2 % semanal.
-3. Elige «Preparar una nueva versión», conserva el monto y cambia a 8 semanas. Comprueba que la edición muestra una tasa de 1,25 % y una cuota de $41.250 COP, con los mismos intereses y total. Envía y verifica que la versión 2 queda pendiente de aprobación con cero votos. En la bandeja de Ana, la versión 1 conserva sus condiciones y votos.
-4. Vota a favor desde los cinco perfiles en la versión 2 y vuelve a Diana. Aparece «Desembolso simulado registrado». Recarga y verifica que se mantiene. Para probar la igualdad con el límite, repite en una sesión nueva con un plazo de 5 semanas. Una tasa de 2 % también permite registrar el desembolso simulado.
+1. En una sesión nueva, elige un gasto personal de $300.000 COP a 4 semanas y continúa al grupo. Confirma el respaldo como Luz. Vuelve a Diana y comprueba la tasa efectiva anual, la referencia, $3.104 COP de intereses, la cuota de $75.776 COP y el total de $303.104 COP.
+2. Envía la solicitud. Vota en contra como Ana y a favor como Camilo, Elena, José y Luz. Verifica que el rechazo impide el desembolso.
+3. Elige «Preparar una nueva versión», conserva el monto y cambia a 8 semanas. La cuota es de $38.200 COP y el total de $305.600 COP. Envía y comprueba que la versión 2 queda con cero votos. La versión 1 conserva sus condiciones y votos.
+4. Vota a favor desde los cinco perfiles y vuelve a Diana. Aparece «Desembolso simulado registrado». Recarga y verifica que se mantiene. Compara en una sesión nueva las cinco semanas para gasto personal y para negocio urbano con la zona confirmada. Las cuotas respectivas son $60.746 y $61.170 COP.
 5. En Chromium a 320 px, usa el teclado para recorrer las dos fichas. Comprueba que se ven el foco, la tasa, la cuota, los intereses y el total.
 
 La regla ficticia de la demo divide los intereses totales de la ficha entre el principal y el plazo en semanas. `getDisbursementAuthorization(state)` devuelve `{ id, version, principalCop }` cuando la versión vigente cumple el límite y su última ronda es unánime, y `null` en los demás casos.
@@ -48,7 +50,7 @@ La regla ficticia de la demo divide los intereses totales de la ficha entre el p
 3. Acepta el respaldo como Luz. Envía como Diana una solicitud de $300.000 COP a 5 semanas y vota a favor como Ana, Camilo, Elena, José y Luz. Como Diana, comprueba el mensaje «Desembolso simulado registrado» por $300.000 COP y que ya no aparece la opción para preparar una nueva versión.
 4. Abre la bolsa y comprueba que créditos muestra $700.000 COP, plataforma $300.000 COP y personal $200.000 COP. Las cinco cifras de la bolsa mantienen sus valores. Recarga la pestaña, comprueba el estado de Diana y abre de nuevo la bolsa para verificar los mismos importes.
 5. Repite a 320 px de ancho en Chromium. Abre la bolsa y vuelve a «Mi solicitud» con Tab y Enter. Comprueba que el foco es visible y que los controles miden al menos 44 × 44 px.
-6. Para comprobar el bloqueo por costo, repite en una sesión nueva con un plazo de 4 semanas y cinco votos a favor. Diana ve «Bloqueado por costo» y el presupuesto de créditos sigue en $1.000.000 COP. `node --test` cubre también el bloqueo por falta de autorización, versión obsoleta y saldo insuficiente, así como el registro único al restaurar una ficha ya autorizada.
+6. Ejecuta `node --test` para verificar los bloqueos por cotización alterada, catálogo vencido, versión obsoleta o saldo insuficiente, y el registro único al restaurar una ficha autorizada.
 
 ## Probar la HU 2.2
 
@@ -96,7 +98,7 @@ Los puntajes son ejemplos precargados. Las decisiones de crédito, impago y giro
 ## Probar la HU 3.3
 
 1. En una sesión nueva, abre «Iniciar demo». Antes del último voto, cambia a Diana y comprueba que «Mi solicitud» todavía no muestra «Próxima cuota». Vuelve a Luz, vota a favor y usa «Volver al perfil de Diana».
-2. En «Mi solicitud», comprueba que «Próxima cuota» muestra el vencimiento ficticio del 23 de noviembre de 2026 y $66.000 COP semanales para la ficha guiada. Elige «Planeo pagar», recarga y comprueba que se conserva la elección y su siguiente paso. Pulsa la misma opción y luego «Necesito conversar» para verificar que puedes cambiar de elección.
+2. En «Mi solicitud», comprueba que «Próxima cuota» muestra el vencimiento siete días después de la solicitud y $60.746 COP semanales para la ficha guiada. Elige «Planeo pagar», recarga y comprueba que se conserva la elección y su siguiente paso. Pulsa la misma opción y luego «Necesito conversar» para verificar que puedes cambiar de elección.
 3. Cambia a Ana y abre su ficha. Comprueba que conserva su aporte máximo y que el recordatorio, la elección y el siguiente paso desaparecen de la vista. Vuelve a Diana y comprueba que se recupera la elección.
-4. Abre «Ir al recorrido normal», completa el recorrido de la [HU 1.3](#probar-la-hu-13-con-el-mismo-monto-a-4-y-8-semanas) y guarda una elección distinta. Comprueba que el recordatorio usa los $41.250 COP de la versión de 8 semanas. Continúa y reinicia la demo guiada, vuelve a emitir el último voto y abre «Mi solicitud». El recordatorio guiado vuelve sin elección. Al regresar al recorrido normal se conserva su elección.
+4. Abre «Ir al recorrido normal», completa el recorrido de la [HU 1.3](#probar-la-hu-13-con-el-mismo-monto-a-4-y-8-semanas) y guarda una elección distinta. Comprueba que el recordatorio usa los $38.200 COP de la versión de 8 semanas. Continúa y reinicia la demo guiada, vuelve a emitir el último voto y abre «Mi solicitud». El recordatorio guiado vuelve sin elección. Al regresar al recorrido normal se conserva su elección.
 5. Repite a 320 px en Chromium con Tab, Enter y tacto emulado. Comprueba el foco visible, la selección de las dos opciones y el siguiente paso. En el recorrido guiado, «Ver ejercicio de impago» abre el ejemplo independiente de la HU 2.2.

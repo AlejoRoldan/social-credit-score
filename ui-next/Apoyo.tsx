@@ -375,7 +375,7 @@ export function Revision({
   details,
   submit,
 }: {
-  details: Plan;
+  details: ReturnType<typeof D.loanDetails>;
   submit: (p: Plan) => void;
 }) {
   const [draft, set] = useState<Plan>({
@@ -384,7 +384,7 @@ export function Revision({
     zone: details.zone,
     weeks: details.weeks,
   });
-  const before = D.loanDetails(details),
+  const before = details,
     after = D.loanDetails(draft);
   const changed =
     details.amount !== draft.amount || details.weeks !== draft.weeks;

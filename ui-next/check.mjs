@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { testInstant } from "../backend/fixtures/catalog-clock.mjs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -7,6 +8,7 @@ try {
     reducedMotion: "reduce",
   });
   p.on("pageerror", console.error);
+  await p.clock.setFixedTime(testInstant);
   p.setDefaultTimeout(2400);
   await p.goto(new URL("./dist/index.html", import.meta.url).href);
   await p.getByRole("button", { name: "Saltar intro" }).click();

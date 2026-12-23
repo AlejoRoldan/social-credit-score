@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { beforeEach, test } from 'node:test';
+import { useCatalogDate } from '../fixtures/catalog-clock.mjs';
+beforeEach(useCatalogDate);
 import {
   createDemoState, getInbox, loanDetails, reasons, respondToInvitation, submitApplication, updateDraft,
 } from '../domain/demo-state.mjs';
@@ -39,7 +41,7 @@ test('la finalidad elegida llega a la ficha y los puntajes conservan sus valores
   const circleBefore = getCircleScore(state, 'ana').value;
   const reason = reasons.find((option) => option !== state.draft.reason);
 
-  assert.equal(updateDraft(state, { ...state.draft, reason }), true);
+  assert.equal(updateDraft(state, { ...state.draft, reason, zone: 'urbana' }), true);
   assert.equal(loanDetails(state.draft).reason, reason);
   assert.equal(respondToInvitation(state, 'luz', 'confirmed'), true);
   assert.equal(submitApplication(state), true);

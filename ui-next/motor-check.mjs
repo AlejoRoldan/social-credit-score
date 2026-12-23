@@ -6,10 +6,14 @@ import {
   assess,
   quote,
   verify,
-  demoDate,
+  colombiaDay,
 } from "../backend/domain/credit-engine-state.mjs";
 import { registerDisbursement } from "../backend/domain/finance-state.mjs";
 import { getLoanAccount } from "../backend/domain/loan-account-state.mjs";
+import { testInstant } from "../backend/fixtures/catalog-clock.mjs";
+import { mock } from "node:test";
+mock.method(Date, "now", () => testInstant);
+const testDay = colombiaDay();
 for (const zone of ["personal", "urbana"])
   for (const amount of D.amounts)
     for (const weeks of D.terms) {
@@ -19,7 +23,7 @@ for (const zone of ["personal", "urbana"])
         weeks,
         reason: D.reasons[zone === "personal" ? 3 : 0],
       };
-      const plan = quote(input, demoDate);
+      const plan = quote(input, testDay);
       assert(plan.ea <= catalog[plan.segment].rate && plan.ea < plan.cap);
       assert.equal(plan.total, plan.installment * weeks);
       assert.equal(plan.schedule.at(-1).balance, 0);
@@ -31,17 +35,17 @@ for (const zone of ["personal", "urbana"])
         plan.schedule.reduce((a, r) => a + r.interestCop, 0),
         plan.interest,
       );
-      assert(verify(plan, demoDate));
+      assert(verify(plan, testDay));
       assert(!verify(plan, "2026-12-18"));
       for (const day of ["2026-11-30", "2027-01-01", "2026-12-32", null])
         assert(!assess(input, day).ok);
       for (const day of ["2026-12-01", "2026-12-31"])
         assert(assess(input, day).ok);
       for (const zone of ["rural", "", undefined])
-        assert(!assess({ ...input, zone }, demoDate).ok);
-      assert(!assess(input, demoDate, 1).ok);
-      assert(!assess(input, demoDate, 0, 500).ok);
-      assert(!assess(input, demoDate, 12000).ok);
+        assert(!assess({ ...input, zone }, testDay).ok);
+      assert(!assess(input, testDay, 1).ok);
+      assert(!assess(input, testDay, 0, 500).ok);
+      assert(!assess(input, testDay, 12000).ok);
       const s = D.createDemoState();
       D.updateDraft(s, input);
       D.respondToInvitation(s, "luz", "confirmed");
@@ -53,7 +57,7 @@ for (const zone of ["personal", "urbana"])
       const modified = structuredClone(s);
       Object.assign(
         modified.sent.application,
-        quote({ ...input, weeks: weeks === 4 ? 5 : 4 }, demoDate),
+        quote({ ...input, weeks: weeks === 4 ? 5 : 4 }, testDay),
       );
       assert(!registerDisbursement(modified, auth).created);
       for (const patch of [
@@ -93,6 +97,7 @@ try {
     errors.push(e.message);
     console.log(e.message);
   });
+  await p.clock.setFixedTime(testInstant);
   p.setDefaultTimeout(3500);
   await p.context().setOffline(true);
   await p.goto(
@@ -156,6 +161,17 @@ try {
   await p.getByText(/Falta una referencia/).waitFor();
   await click("Restablecer controles");
   await p.getByText(/Dentro del filtro/).waitFor();
+  await p.reload();
+  await click("Simular mi préstamo");
+  await p.clock.setFixedTime(new Date("2027-01-01T05:00:00Z"));
+  await p.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await p.getByText("Simulación en pausa").waitFor();
+  assert.equal(await p.locator(".fc-total").count(), 0);
+  await p.reload();
+  await p.getByText(/Falta una referencia vigente/).first().waitFor();
+  await click("Simular mi préstamo");
+  await p.getByText("Simulación en pausa").waitFor();
+  assert.equal(await p.locator(".fc-total").count(), 0);
   assert.deepEqual(errors, []);
   console.log("V10 OK");
 } finally {

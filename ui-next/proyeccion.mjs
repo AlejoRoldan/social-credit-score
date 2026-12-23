@@ -3,7 +3,6 @@ import {
   catalog,
   quote,
   purposes,
-  demoDate,
 } from "../backend/domain/credit-engine-state.mjs";
 
 // Hipótesis para un negocio nuevo, separadas del corte de cartera ficticio.
@@ -84,7 +83,7 @@ export function samplePlan(amount, weeks, urban) {
       reason: purposes[urban ? 0 : 3],
       zone: urban ? "urbana" : "personal",
     },
-    demoDate,
+    catalog.from, // Escenario del catálogo, independiente de las solicitudes nuevas.
   );
 }
 // Un egreso al mes 0 y cobros no negativos. El saldo impago no es un flujo.

@@ -58,6 +58,14 @@ export function getOperationVoteStatus(electorate, votes) {
 }
 
 export function getDisbursementStatus(state, authorization) {
+  // El historial de giros se conserva al expirar el catálogo.
+  if (authorization === undefined && state.requestId && state.sent) {
+    const recorded = state.disbursements?.find((m) =>
+      m.requestId === state.requestId && m.version === state.sent.version &&
+      m.authorizationId === `${state.requestId}:${state.sent.version}` &&
+      m.principalCop === state.sent.application.amount);
+    if (recorded) return { status: 'recorded', movement: recorded };
+  }
   const current = getDisbursementAuthorization(state);
   if (authorization != null && (!current || current.id !== authorization.id || current.version !== authorization.version ||
       current.principalCop !== authorization.principalCop)) return { status: 'stale-authorization' };

@@ -1,4 +1,4 @@
-import { assess, verify, demoDate } from "./credit-engine-state.mjs";
+import { assess, classify, colombiaDay, inPeriod, purposes, quote, verify } from "./credit-engine-state.mjs";
 export const applicant = Object.freeze({
   id: 'diana',
   name: 'Diana',
@@ -18,37 +18,30 @@ export const supporters = Object.freeze([
 
 export const amounts = Object.freeze([200_000, 300_000, 400_000]);
 export const terms = Object.freeze([4, 5, 8]);
-export const reasons = Object.freeze([
-  'Comprar insumos para el negocio',
-  'Reparar el equipo de trabajo',
-  'Comprar herramientas de trabajo',
-  'Cubrir un gasto personal imprevisto',
-  'Reparar un electrodoméstico del hogar',
-]);
+export const reasons = purposes;
 
 export const minimumSupporters = 5;
 export const contributionLimit = 10_000;
-const weeklyCostLimitPercent = 2;
-export const firstInstallmentDueDate = '2026-11-23';
 const installmentIntentions = ['plan-to-pay', 'need-to-talk'];
 
 export function createDemoState() {
   return {
-    draft: { amount: 300_000, reason: reasons[0], weeks: 5 },
+    pricingVersion: 10,
+    draft: { amount: 300_000, reason: reasons[3], zone: 'personal', weeks: 5 },
     circle: { ana: 'confirmed', camilo: 'confirmed', elena: 'confirmed', jose: 'confirmed', luz: 'pending' },
     sent: null,
   };
 }
 
-export function updateDraft(state, { amount, reason, weeks }) {
-  if (state.sent || !validDetails({ amount, reason, weeks })) return false;
-
-  state.draft = { amount, reason, weeks };
+export function updateDraft(state, details) {
+  if (state.sent || state.pricingVersion !== 10 || !details || !assess(details, colombiaDay()).ok) return false;
+  const { amount, reason, weeks, zone } = details;
+  state.draft = { amount, reason, weeks, zone };
   return true;
 }
 
-function validDetails({ amount, reason, weeks }) {
-  return amounts.includes(amount) && reasons.includes(reason) && terms.includes(weeks);
+function validDetails({ amount, reason, weeks, zone }) {
+  return amounts.includes(amount) && terms.includes(weeks) && Boolean(classify(reason, zone));
 }
 
 function isRecord(value) {
@@ -57,6 +50,7 @@ function isRecord(value) {
 
 function isStoredVersion(version, allowLegacy = false) {
   if (!isRecord(version) || !isRecord(version.application) || !validDetails(version.application) ||
+      !verify(version.application, version.application.day) ||
       typeof version.application.applicant?.name !== 'string' || !isRecord(version.recipients)) return false;
 
   if (allowLegacy && version.rounds === undefined) return true;
@@ -65,26 +59,25 @@ function isStoredVersion(version, allowLegacy = false) {
 }
 
 export function isStoredDemoState(state) {
-  return isRecord(state) && isRecord(state.draft) && validDetails(state.draft) &&
+  return isRecord(state) && state.pricingVersion === 10 && isRecord(state.draft) && validDetails(state.draft) &&
     isRecord(state.circle) && Object.values(state.circle).every((status) => ['confirmed', 'pending', 'declined'].includes(status)) &&
     (state.sent == null || isStoredVersion(state.sent, true)) &&
     (state.previousVersions === undefined ||
       (Array.isArray(state.previousVersions) && state.previousVersions.every((version) => isStoredVersion(version))));
 }
 
-export function loanDetails({ amount, reason, weeks }) {
-  const interest = amount / 10;
-  const total = amount + interest;
-  return { amount, reason, weeks, frequency: 'Cada semana', installment: total / weeks, interest, total };
+export function loanDetails(input) {
+  return quote(input, colombiaDay());
 }
 
-export function checkCost({ amount, weeks, interest }) {
-  const principalWeeks = amount * weeks;
-  return {
-    weeklyRate: interest / principalWeeks,
-    limit: weeklyCostLimitPercent / 100,
-    withinLimit: principalWeeks > 0 && interest * 100 <= principalWeeks * weeklyCostLimitPercent,
-  };
+// Una ficha conserva su fecha y calendario durante toda la ronda.
+export function checkCost(plan) {
+  const today = colombiaDay();
+  return { withinLimit: inPeriod(today) && plan?.day <= today && verify(plan, plan.day) };
+}
+
+function validRound(state, current) {
+  return state.pricingVersion === 10 && checkCost(current.application).withinLimit && matchesRound(current);
 }
 
 export function getSupportStatus(state, profileId) {
@@ -149,7 +142,8 @@ function newRound() {
 }
 
 function makeVersion(version, details, electorate, pricingVersion) {
-  const plan = pricingVersion === 10 ? assess(details, demoDate).plan : loanDetails(details);
+  if (pricingVersion !== 10) return null;
+  const plan = assess(details, colombiaDay()).plan;
   if (!plan) return null;
   return {
     application: { applicant: { ...applicant }, ...plan },
@@ -190,9 +184,7 @@ export function getApplicationStatus(state, profileId) {
 
   const electorate = Object.keys(current.recipients);
   const round = describeRound(current.rounds.at(-1), electorate.length, current.rounds.length);
-  const cost = state.pricingVersion === 10 || current.application.policyId
-    ? { withinLimit: state.pricingVersion === 10 && verify(current.application, demoDate) && matchesRound(current) }
-    : checkCost(current.application);
+  const cost = { withinLimit: validRound(state, current) };
   const { requestId } = state;
   const authorization = requestId && round.status === 'approved' && cost.withinLimit
     ? { id: `${requestId}:${current.version}`, version: current.version, principalCop: current.application.amount }
@@ -219,13 +211,13 @@ export function getInstallmentReminder(state, profileId) {
   const current = getApplicationStatus(state, profileId);
   const movement = current && getRecordedDisbursement(state);
   if (!movement || movement.version !== current.version) return null;
-  if (state.pricingVersion === 10 && !current.cost.withinLimit) return null;
+  if (!verify(current.application, current.application.day) || !matchesRound(currentVersion(state))) return null;
 
   const { requestId } = movement;
   const intention = state.installmentIntention;
   return {
     requestId,
-    dueDate: state.pricingVersion === 10 ? current.application.schedule[0].dueDate : firstInstallmentDueDate,
+    dueDate: current.application.schedule[0].dueDate,
     amountCop: current.application.installment,
     intention: intention?.requestId === requestId ? intention.value : null,
   };
@@ -286,7 +278,7 @@ function eligibleVersion(state, profileId, version, round, requiredStatus) {
       !Object.hasOwn(current.recipients, profileId)) return null;
 
   const { status } = describeRound(current.rounds.at(-1), Object.keys(current.recipients).length, round);
-  return status === requiredStatus ? current : null;
+  return status === requiredStatus && validRound(state, current) ? current : null;
 }
 
 export function recordVote(state, profileId, version, round, vote) {
@@ -296,11 +288,10 @@ export function recordVote(state, profileId, version, round, vote) {
   if (!current) return false;
 
   const activeRound = current.rounds.at(-1);
-  if (state.pricingVersion === 10 && (!verify(current.application, demoDate) || !matchesRound(current))) return false;
   if (Object.hasOwn(activeRound.votes, profileId)) return false;
 
-  const snapshot = state.pricingVersion === 10 ? { quoteSnapshot: JSON.stringify(current.application) } : {};
-  const updatedRound = { ...activeRound, ...snapshot, votes: { ...activeRound.votes, [profileId]: vote } };
+  const quoteSnapshot = JSON.stringify(current.application);
+  const updatedRound = { ...activeRound, quoteSnapshot, votes: { ...activeRound.votes, [profileId]: vote } };
   state.sent = { ...current, rounds: [...current.rounds.slice(0, -1), updatedRound] };
   return true;
 }

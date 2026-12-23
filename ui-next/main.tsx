@@ -1,3 +1,4 @@
+import { assess, colombiaDay, inPeriod, unavailable } from "../backend/domain/credit-engine-state.mjs";
 import { Aliados } from "./Aliados";
 import { CostCard, Destino, Laboratorio } from "./Costo";
 import { Plaza, PlazaEntry, LedgerHistory } from "./Plaza";
@@ -93,10 +94,21 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   const pending = D.getSupportStatus(state, id) === "pending";
   const inbox = D.getInbox(state, id)[0];
   const status = D.getApplicationStatus(state, id);
-  const details = D.loanDetails(
-      status?.application ?? inbox?.application ?? state.draft,
-    ),
-    cost = D.checkCost(details);
+  const [today, setToday] = useState(() => colombiaDay());
+  useEffect(() => {
+    const refresh = () => setToday(colombiaDay());
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  const active = inPeriod(today);
+  const details = status?.application ?? inbox?.application ?? assess(state.draft, today).plan;
+  const cost = D.checkCost(details);
   const round = status?.round ?? inbox?.rounds.at(-1);
   const closed = round && round.status !== "review";
   const account = getLoanAccount(state, id);
@@ -164,7 +176,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
     const copy = structuredClone(state);
     if (!action(copy)) {
       warn(
-        "No pudimos guardar el cambio. Revisa tu perfil e intenta de nuevo.",
+        inPeriod(colombiaDay()) ? "No pudimos guardar el cambio. Revisa tu perfil e intenta de nuevo." : unavailable,
       );
       return;
     }
@@ -179,7 +191,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   function change(patch: Partial<typeof state.draft>) {
     save((s) => D.updateDraft(s, { ...s.draft, ...patch }));
   }
-  const rows = <CostCard plan={details} />;
+  const rows = details && <CostCard plan={details} />;
   const progress = (
     <div className="flex gap-2 my-3" aria-hidden>
       {Array.from(
@@ -370,6 +382,18 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
         }}
       />
     );
+  if (!active && (["guide", "tour", "sim", "reason", "review", "revision"].includes(page) ||
+      page.startsWith("demo-") || sample)) {
+    return (
+      <div className="phone">
+        <main>
+          <h1>Simulación en pausa</h1>
+          <p role="alert">{unavailable}</p>
+          <button className="option" onClick={exit ?? goHome}>Volver al inicio</button>
+        </main>
+      </div>
+    );
+  }
   if (page === "guide")
     return (
       <Guide
@@ -479,6 +503,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
             ))}
           </div>
         )}
+        {!active && <p role="alert" className="error">{unavailable}</p>}
         {home && (
           <>
             <div className="between greeting">
@@ -756,7 +781,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
         {page === "sim" && (
           <>
             <h1>Simula tu préstamo</h1>
-            <p className="sub">Ejemplo del 17 dic 2026 · Elige el destino.</p>
+            <p className="sub">Simulación del {today} · Elige el destino.</p>
             <Destino
               zone={manual ? "rural" : details.zone}
               choose={(zone) => {
@@ -1200,7 +1225,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                 {round.decision === "approve" ? "a favor" : "en contra"}.
               </p>
             )}
-            {!owner && !closed && !round.decision ? (
+            {!owner && !closed && !round.decision && cost.withinLimit ? (
               <>
                 <button
                   className="link"
