@@ -135,7 +135,20 @@ try {
   await click("Inversionistas");
   await p.getByText(/Adverso ·/).waitFor();
   await load("Inversionistas");
+  const panel = p.getByRole("region", { name: "Viabilidad del préstamo" });
+  await panel.getByText("Comparar alternativas a 36 meses").click();
+  const current = panel.getByRole("row", { name: /Tu simulación/ });
+  assert.match(await current.innerText(), /45\.442\.905/);
   await p.getByRole("switch").click();
+  assert.match(await current.innerText(), /12\.187\.296/);
+  assert.match(await current.innerText(), /−\$284\.043\.137/);
+  assert.match(await panel.innerText(), /17\.061 créditos frente a 19\.823/);
+  assert.match(await current.innerText(), /−\$312\.187\.296/);
+  assert.match(await panel.innerText(), /−\$3\.991 por crédito/);
+  assert.match(
+    await panel.getByRole("row", { name: /6 iniciales/ }).innerText(),
+    /25\.557\.656/,
+  );
   assert(!(await p.locator(".op-nav").count()));
   await shot("aporte");
   const download = p.waitForEvent("download");
@@ -155,6 +168,7 @@ try {
     }
   }
   await click("Participación");
+  assert.equal(await panel.count(), 0);
   await click("Con aliado");
   await shot("socio");
   await p.locator(".op-field input").first().fill("25000000");

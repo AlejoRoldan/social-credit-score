@@ -1,6 +1,7 @@
 # Documentación de producto
 
 - [Guía por historia de usuario](guia-demo.md)
+- [Viabilidad del préstamo a 36 meses](viabilidad-36-meses.md)
 - [Benchmark de crédito comunitario y microcrédito](research/credit-community-benchmark.md)
 - [Benchmark fintech para V2](research/benchmark-fintech-v2.md)
 - [Implicaciones para Entrevecinos](research/implicaciones-benchmark.md)
