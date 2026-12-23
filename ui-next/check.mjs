@@ -1,7 +1,67 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
+
+async function checkClosedInvitation() {
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 780 },
+    reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(4000);
+  const button = (name) => page.getByRole("button", { name });
+  const click = (name) => button(name).first().click();
+  const profile = (id) => page.locator("select").selectOption(id);
+  await page.goto(new URL("./dist/index.html", import.meta.url).href);
+  await click("Saltar intro");
+  await profile("luz");
+  await click("Ver invitación");
+  await button("Declinar invitación").waitFor();
+  await button("Confirmar respaldo").waitFor();
+  await profile("diana");
+  await click("Simular mi préstamo");
+  await click("Elegir motivo");
+  await click("Cubrir un gasto");
+  await click("Revisar solicitud");
+  await click("Reunir respaldos");
+  await click("Invitar y ver como Mateo");
+  await click("Ver invitación");
+  await click("Confirmar respaldo");
+  await click("Continuar como Diana");
+  await click("Revisar solicitud");
+  await click("Enviar al grupo");
+
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await profile("luz");
+    await page.getByRole("heading", { name: /Hola, Luz/ }).waitFor();
+    assert.equal(
+      await button(/Ver invitación|Revisar invitación|Revisar y votar/).count(),
+      0,
+    );
+    await page.locator("button.card").getByText("Invitación cerrada").waitFor();
+    if (reload) await page.locator("footer .cta").click();
+    else await page.locator("button.card").click();
+    await page.getByRole("heading", { name: "Invitación cerrada" }).waitFor();
+    assert.equal(
+      await button(/Confirmar respaldo|Declinar invitación/).count(),
+      0,
+    );
+  }
+  await profile("diana");
+  await click("Ver grupo");
+  await button(/Luz.*Invitación cerrada/).waitFor();
+  await profile("mateo");
+  await click("Revisar y votar");
+  await click("Votar a favor");
+  await page.getByText("Voto registrado").first().waitFor();
+  await profile("diana");
+  await page.locator("button.card").getByText("1 de 5 votos").waitFor();
+  await page.close();
+  console.log("OK: invitación cerrada tras el envío y voto de Mateo");
+}
+
 try {
+  await checkClosedInvitation();
   const p = await browser.newPage({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",

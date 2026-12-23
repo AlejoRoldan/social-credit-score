@@ -93,7 +93,12 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   const fund = getFinanceDashboard(state, id)?.fund;
 
   const count = D.countConfirmed(state);
-  const pending = D.getSupportStatus(state, id) === "pending";
+  function supportStatus(profileId: string) {
+    const status = D.getSupportStatus(state, profileId);
+    return state.sent && status === "pending" ? "closed" : status;
+  }
+  const support = supportStatus(id);
+  const pending = support === "pending";
   const inbox = D.getInbox(state, id)[0];
   const status = D.getApplicationStatus(state, id);
   const details = D.loanDetails(
@@ -222,9 +227,11 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
         : count + " de " + D.minimumSupporters + " respaldos"
       : pending
         ? "Diana te invita"
-        : D.getSupportStatus(state, id) === "declined"
-          ? "Invitación declinada"
-          : "Respaldaste a Diana";
+        : support === "closed"
+          ? "Invitación cerrada"
+          : support === "declined"
+            ? "Invitación declinada"
+            : "Respaldaste a Diana";
   const primary = account
     ? account.next
       ? "Ver mi crédito"
@@ -267,7 +274,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
   const goHome = () => go("home");
   const home = page === "home";
   const ids = neighbors
-    .map((m, i) => ({ i, status: D.getSupportStatus(state, m.id) }))
+    .map((m, i) => ({ i, status: supportStatus(m.id) }))
     .filter((a) => ["confirmed", "pending"].includes(a.status))
     .sort(
       (a, b) => Number(a.status === "pending") - Number(b.status === "pending"),
@@ -319,14 +326,15 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                     {
                       confirmed: "confirmó su respaldo",
                       pending: "tiene una invitación pendiente",
+                      closed: "tiene una invitación cerrada",
                       declined: "declinó la invitación",
                     } as Record<string, string>
-                  )[D.getSupportStatus(state, m.id)]
+                  )[supportStatus(m.id)]
                 }
               </span>
               {D.getSupportStatus(state, m.id) === "confirmed" ? (
                 <CircleCheck />
-              ) : D.getSupportStatus(state, m.id) === "pending" ? (
+              ) : supportStatus(m.id) === "pending" ? (
                 <Clock3 />
               ) : null}
             </div>
@@ -535,7 +543,9 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                           : "Necesitas cinco respaldos para enviar tu solicitud."
                       : pending
                         ? "Decide si quieres respaldar su solicitud."
-                        : "Consulta las novedades de tu grupo."}
+                        : support === "closed"
+                          ? "Diana ya envió su solicitud al grupo."
+                          : "Consulta las novedades de tu grupo."}
                 </div>
               </div>
             </button>
@@ -836,9 +846,10 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                               confirmed: "Confirmó",
                               declined: "Declinó",
                               pending: "Pendiente",
+                              closed: "Invitación cerrada",
                               uninvited: "Sin invitar",
                             } as Record<string, string>
-                          )[D.getSupportStatus(state, m.id)]
+                          )[supportStatus(m.id)]
                         : "Ver perfil"}
                   </small>
                   <ChevronRight />
@@ -866,7 +877,7 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
             {page === "group" && action("Volver al inicio", goHome)}
           </>
         )}
-        {page === "invite" && (
+        {page === "invite" && pending && (
           <>
             <h1>¿Respaldas a Diana?</h1>
             <p>
