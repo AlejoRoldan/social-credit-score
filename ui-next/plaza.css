@@ -1,0 +1,504 @@
+.portal,
+.portal > button:first-child,
+.plaza header > div,
+.festival small,
+.filters,
+.post,
+.ballots,
+.voters,
+.measures,
+.history .between {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.portal {
+  margin: 15px 0 8px;
+  background: linear-gradient(111deg, #fafff7ce, #fbebdca1);
+  border-radius: 21px;
+  box-shadow: var(--glass-shadow);
+  padding: 4px 7px;
+}
+.portal > button:first-child {
+  flex: 1;
+  justify-content: start;
+  padding-left: 3px;
+  font-weight: 800;
+}
+.portal > button:first-child > svg {
+  margin-left: auto;
+}
+.portal button span {
+  display: grid;
+  place-items: center;
+  background: #d4e9d9;
+  color: #174538;
+  width: 38px;
+  height: 38px;
+  border-radius: 15px;
+}
+.portal > button:last-child,
+.bell {
+  position: relative;
+  border-radius: 50%;
+  color: var(--color-forest);
+  background: #fff9;
+  box-shadow: var(--glass-shadow);
+}
+.portal b,
+.bell b {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: 19px;
+  height: 19px;
+  padding-inline: 4px;
+  background: var(--color-clay);
+  color: white;
+  font-size: 0.74rem;
+  border-radius: 20px;
+}
+.portal + .communityEntry {
+  margin-top: 10px;
+  padding-block: 10px;
+}
+.plaza h1 {
+  font-size: clamp(1.96rem, 8vw, 2.35rem);
+  margin: 10px 0 12px;
+}
+.plaza main > p,
+.proposal p {
+  color: #38574c;
+  line-height: 1.52;
+  margin: 9px 0;
+}
+.plaza main > h2 {
+  margin: 18px 0 8px;
+}
+.plaza header > div {
+  gap: 8px;
+}
+.festival,
+.history,
+.gratitude,
+.empty {
+  width: 100%;
+  display: block;
+  position: relative;
+  text-align: left;
+  border-radius: 26px;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 18px 0;
+  background: #104a3e;
+  color: #fffcf4;
+  padding: 22px;
+  box-shadow: 0 14px 24px -16px #143e3488;
+}
+.festival {
+  min-height: 194px;
+}
+.park {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.festival span,
+.festival small {
+  font-size: 0.84rem;
+}
+.festival strong {
+  display: block;
+  font: 510 clamp(1.45rem, 6.7vw, 1.97rem)/1.08 var(--font-serif);
+  max-width: 59%;
+  letter-spacing: -0.035em;
+  margin: 12px 0 16px;
+  text-shadow: 0 1px 6px #163c34;
+}
+.festival small {
+  border-radius: 22px;
+  width: fit-content;
+  padding: 8px 13px;
+  background: #123d3399;
+  box-shadow: inset 0 0 0 1px #fff7;
+  backdrop-filter: blur(8px);
+}
+.tiles,
+.measures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+.tiles button,
+.measures button,
+.proposal,
+.empty,
+.stream {
+  background: var(--glass-tint);
+  border-radius: 23px;
+  padding: 16px;
+  box-shadow: var(--glass-shadow);
+  border: 1px solid #fffc;
+}
+.tiles button,
+.measures button {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: left;
+  font-size: 0.86rem;
+  gap: 5px;
+}
+.tiles button:nth-child(1) {
+  background: linear-gradient(150deg, #d2eadb, #fffef5);
+}
+.tiles button:nth-child(2) {
+  background: linear-gradient(150deg, #ffe2b9, #fffdf2);
+}
+.tiles button:nth-child(3) {
+  background: linear-gradient(150deg, #ffdacb, #fffaf5);
+}
+.tiles button:nth-child(4) {
+  background: linear-gradient(150deg, #dbdfed, #fffdf8);
+}
+.tiles svg {
+  border-radius: 50%;
+  padding: 7px;
+  color: #174b41;
+  width: 36px;
+  height: 36px;
+  background: #fff9;
+  box-shadow: var(--glass-shadow);
+  margin-bottom: 3px;
+}
+.tiles button:nth-child(3) svg {
+  color: #ac3d1c;
+}
+.tiles b,
+.measures strong {
+  font: 560 clamp(1.12rem, 4.9vw, 1.42rem)/1.17 var(--font-serif);
+  letter-spacing: -0.03em;
+}
+.tiles small {
+  font-size: 0.8rem;
+  font-weight: 550;
+  color: #445950;
+}
+.stream {
+  padding: 3px 14px;
+  margin: 10px 0;
+}
+.post {
+  width: 100%;
+  text-align: left;
+  padding: 15px 0;
+  font-size: 0.96rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.post + .post {
+  border-top: 1px solid #cbd6ca;
+}
+.post div {
+  flex: 1;
+}
+.post > svg {
+  flex: none;
+}
+.post small {
+  display: block;
+  font-size: 0.8rem;
+  color: #4c6157;
+  margin-top: 5px;
+}
+.post > span,
+.post .portrait {
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: #daeadc;
+  flex: none;
+}
+.post.new:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-clay);
+}
+.filters {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+}
+.filters button {
+  font-size: 0.85rem;
+  border-radius: 28px;
+  background: #ffffffaf;
+  padding: 6px 13px;
+  border: 1px solid #abc4b5;
+}
+.plaza [aria-pressed="true"] {
+  background: #12493d;
+  color: white;
+  border-color: #12493d;
+}
+.empty {
+  color: var(--color-ink);
+  padding: 0 0 15px;
+}
+.empty .park {
+  width: 100%;
+  height: 148px;
+  position: relative;
+  display: block;
+}
+.empty h2,
+.empty p {
+  padding: 0 16px;
+  margin-top: 12px;
+}
+.empty p,
+.proposal p {
+  font-size: 0.93rem;
+}
+.proposal {
+  margin: 16px 0;
+  padding: 21px;
+}
+.proposal small {
+  font-size: 0.8rem;
+  color: #245340;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+}
+.proposal h2 {
+  margin: 9px 0 5px;
+}
+.proposal strong,
+.history strong {
+  font: 540 var(--text-title) var(--font-serif);
+  letter-spacing: -0.04em;
+}
+.ballots {
+  gap: 6px;
+  margin: 14px 0;
+}
+.ballots i {
+  height: 8px;
+  flex: 1;
+  background: #d9e1d6;
+  border-radius: 8px;
+}
+.ballots .filled {
+  background: #21705c;
+}
+.voters {
+  justify-content: space-between;
+  margin: 14px 0;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.voters button {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border-radius: 18px;
+  min-width: 50px;
+  font-size: 0.81rem;
+  padding: 9px 2px;
+}
+.plaza main > label {
+  display: block;
+  font-weight: 750;
+  margin: 21px 0 9px;
+}
+.plaza main > label input,
+.plaza textarea {
+  background: #fffef8;
+  border-radius: 16px;
+  border: 1px solid #809c8e;
+  width: 100%;
+  display: block;
+  cursor: text;
+  padding: 13px;
+  font-weight: 500;
+  margin-top: 7px;
+}
+.plaza textarea {
+  min-height: 100px;
+}
+.gratitude {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  background:
+    radial-gradient(ellipse at 30% 90%, #ffcf93, transparent 75%),
+    linear-gradient(135deg, #fff5d8, #ffb8a3);
+  color: #5b2d22;
+  text-align: center;
+}
+.gratitude strong {
+  font: 550 var(--text-heading) var(--font-serif);
+}
+.gratitude svg {
+  width: 50px;
+  height: 50px;
+  background: #fff8;
+  border-radius: 50%;
+  padding: 10px;
+}
+.gratitude span {
+  font-weight: 600;
+}
+.measures button {
+  gap: 9px;
+  padding: 21px 12px;
+}
+.measures strong {
+  font-size: 1.6rem;
+}
+.plaza .soft h2 {
+  font-size: 1.35rem;
+}
+.history {
+  background: linear-gradient(144deg, #0b443b, #216454);
+}
+.history small {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+.history svg {
+  width: 100%;
+  margin-top: 12px;
+}
+.history input {
+  accent-color: #ffd282;
+}
+.history .between {
+  font-size: 0.86rem;
+}
+.history p {
+  font-size: 0.88rem;
+}
+.plaza .demo-note {
+  font-size: 0.84rem;
+  text-align: center;
+  margin-top: 30px;
+}
+@keyframes flutter {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flag {
+    animation: flutter 0.65s ease-in-out 3 alternate;
+  }
+  .tiles button,
+  .post,
+  .gratitude {
+    animation: lift 0.45s var(--flow) backwards;
+  }
+  .tiles button:nth-child(even) {
+    animation-delay: 0.09s;
+  }
+  .gratitude svg,
+  .post.new:before {
+    animation: pulse 1.25s 2;
+  }
+  .ballots .filled {
+    transform-origin: left;
+    animation: fillbar 0.6s var(--flow);
+  }
+  .history circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: appear 0.45s var(--flow);
+  }
+}
+@media (max-width: 365px) {
+  .tiles {
+    gap: 8px;
+  }
+  .tiles button {
+    padding: 11px 9px;
+    font-size: 0.79rem;
+  }
+  .plaza .profile {
+    font-size: 0.81rem;
+  }
+  .plaza header {
+    font-size: 0.91rem;
+  }
+  .festival {
+    padding: 16px;
+  }
+  .plaza .cta {
+    font-size: 0.94rem;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .stream,
+  .proposal,
+  .measures button,
+  .portal {
+    background: #fffdf5;
+  }
+  .festival small {
+    background: #134638;
+  }
+}
+.signal {
+  display: flow-root;
+}
+.dial {
+  float: right;
+  margin: 0 0 6px 10px;
+  display: grid;
+  width: 80px;
+  place-items: center;
+  position: relative;
+}
+.dial svg + svg {
+  position: absolute;
+  color: #205944;
+}
+.signal p {
+  min-height: 52px;
+}
+.portal + .between {
+  margin-top: 6px;
+}
+.portal ~ .communityEntry {
+  margin-top: 18px;
+}
+.plaza button:disabled {
+  opacity: 0.64;
+  cursor: default;
+}
+.portal ~ .between + .card {
+  padding-block: 11px;
+}
+@keyframes tracing {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trace {
+    animation: tracing 0.6s var(--flow);
+  }
+}

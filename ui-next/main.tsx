@@ -1,3 +1,5 @@
+import { Plaza, PlazaEntry, LedgerHistory } from "./Plaza";
+import { canViewProject } from "../backend/domain/project-state.mjs";
 import { Circulo, GroupEntry, readGroup, storeGroup } from "./Circulo";
 import { Bienvenida } from "./Bienvenida";
 import { Marca } from "./Marca";
@@ -41,7 +43,7 @@ import "@fontsource-variable/fraunces/index.css";
 import "./style.css";
 
 const money = (n: number) => "$" + n.toLocaleString("es-CO");
-const key = "entrevecinos-humanista-7";
+const key = "entrevecinos-humanista-8";
 const neighbors = D.supporters as readonly { id: string; name: string }[];
 const members = [D.applicant, ...neighbors];
 const css = getComputedStyle(document.documentElement);
@@ -360,6 +362,20 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
         }
       />
     );
+  if (page.startsWith("life-"))
+    return (
+      <Plaza
+        initial={page.slice(5) as import("./Plaza").Section}
+        viewer={id}
+        group={group}
+        state={state}
+        save={save}
+        warning={warning}
+        hidden={hidden}
+        hide={hide}
+        exit={goHome}
+      />
+    );
   if (page === "intro" || page === "welcome")
     return (
       <Bienvenida
@@ -511,9 +527,15 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                 </button>
               </div>
             )}
-            {!sample && owner && (
-              <GroupEntry group={group} open={() => go("community")} />
+            {!sample && (
+              <PlazaEntry
+                id={id}
+                state={state}
+                group={group}
+                open={(section) => go("life-" + section)}
+              />
             )}
+
             <div className="between mt-5">
               <h2>{!sample && owner ? "Respaldos" : "Mi círculo"}</h2>
               <button className="link" onClick={() => go("people")}>
@@ -580,6 +602,9 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                 <ChevronRight size={16} />
               </button>
             )}
+            {!sample && owner && (
+              <GroupEntry group={group} open={() => go("community")} />
+            )}
             <div className="between activity">
               <h2>Actividad reciente</h2>
               <button className="link" onClick={() => go("news")}>
@@ -592,6 +617,14 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
         {page === "news" && (
           <>
             <h1>Actividad</h1>
+            {!sample && (
+              <PlazaEntry
+                id={id}
+                state={state}
+                group={group}
+                open={(section) => go("life-" + section)}
+              />
+            )}
             <p className="sub">Novedades de tu círculo de confianza.</p>
             <section className="glass-list">{events}</section>
             {account && (
@@ -684,8 +717,18 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
                 Disponible <b>{hidden ? "••••••" : money(fund.availableCop)}</b>
               </p>
             </div>
-            <h2>Movimientos</h2>
-            <p className="sub">Aún no hay movimientos en esta demo.</p>
+            {canViewProject(id) && (
+              <>
+                <h2>Movimientos</h2>
+                <LedgerHistory state={state} hidden={hidden} viewer={id} />
+                {!sample && (
+                  <button className="link" onClick={() => go("life-fund")}>
+                    Explorar evolución del fondo
+                    <ChevronRight size={16} />
+                  </button>
+                )}
+              </>
+            )}
           </>
         )}
         {page === "sim" && (
@@ -1148,8 +1191,8 @@ function App({ sample, exit }: { sample?: string; exit?: () => void }) {
           <>
             <h1>¿Reiniciar la demo?</h1>
             <p>
-              Se borrarán el círculo, sus invitaciones y los cambios de esta
-              sesión.
+              Se borrarán el círculo, sus invitaciones, los proyectos, los
+              reconocimientos y los cambios de esta sesión.
             </p>
             {action("Reiniciar", () => {
               try {
@@ -1212,3 +1255,5 @@ import "./apoyo.css";
 import "./bienvenida.css";
 
 import "./circulo.css";
+
+import "./plaza.css";

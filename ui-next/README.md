@@ -1,6 +1,16 @@
-# Entrevecinos V7
+# Entrevecinos V8
 
 Desde ui-next, ejecuta `npm ci` y `npm run build` con Node 22.12+ o 24. Abre `dist/index.html` en Chrome. Para desarrollar, ejecuta `npm run dev`. Para correr los recorridos en Chrome, usa `npm test`. La guía de marca se genera en `dist/Marca-Entrevecinos.html`. Los datos son ficticios y el estado se conserva en la pestaña. Las fechas corresponden al calendario fijo del escenario original. No hay pagos ni correos reales.
+
+## Vida del círculo
+
+Desde Inicio, entra en Vida del círculo. El selector de perfil de esta sección permite probar las distintas perspectivas sin cambiar el perfil de la solicitud. La campana abre los avisos de cada persona. En el muro puedes filtrar la actividad y abrir sus detalles.
+
+Para explorar el fondo, abre Proyectos y elige Probar como Ana. Propón una huerta por $25.000 y vota con Ana, Camilo, Elena, José y Luz. Tras cinco votos favorables, revisa y simula el giro. Desliza el control de la gráfica para comparar la apertura y los giros. Un voto en contra cierra la propuesta sin mover dinero.
+
+Publica un reconocimiento en el piloto o en un círculo creado con invitados que ya aceptaron. Solo sus integrantes pueden verlo dentro de la demo. Los invitados adicionales no adquieren permisos sobre los proyectos del piloto. En Salud del círculo, pulsa los indicadores para explorar la participación, los proyectos y los agradecimientos. Estos datos no afectan el crédito.
+
+La prueba `node plaza-check.mjs` recorre la demo compilada sin conexión, comprueba tres anchos de pantalla y verifica los saldos, las votaciones, la visibilidad por perfil y la persistencia en la pestaña.
 
 ## Bienvenida
 
